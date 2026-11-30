@@ -2,55 +2,36 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/pydaltoolbox.svg)](https://pypi.org/project/pydaltoolbox/)
 [![Python versions](https://img.shields.io/pypi/pyversions/pydaltoolbox.svg)](https://pypi.org/project/pydaltoolbox/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/LICENSE)
 
 Python port of the R [DAL Toolbox](https://github.com/cefet-rj-dal/daltoolbox) —
 *leveraging Experiment Lines for Data Analytics*.
 
-pydaltoolbox organizes data analytics workflows (preprocessing, modeling,
-evaluation, tuning, extensibility) around a consistent **Experiment Line** style
-API. Its value is **not** reimplementing classic algorithms — it reuses
-scikit-learn, numpy and pandas — but a **rigid, extensible interface** that wraps
-them with a uniform `fit` / `action` / `evaluate` contract. Building a new method
-means subclassing a base and implementing two or three methods; sampling,
-evaluation and tuning come for free.
+`pydaltoolbox` organizes data analytics workflows (preprocessing, modeling, evaluation,
+tuning, pattern mining, visualization, and extensibility) around a consistent **Experiment
+Line** API (`fit` → `transform` / `predict` → `evaluate`), reusing classic Python libraries
+(scikit-learn, numpy, pandas) through thin adapters and self-contained native
+implementations.
 
-It is the foundation of the DAL Python family that also includes
-[`pytspredit`](https://github.com/cefet-rj-dal/pytspredit) (time series prediction) and
-[`pyharbinger`](https://github.com/cefet-rj-dal/pyharbinger) (time series event detection).
+It is the foundation of the DAL Python family:
 
----
+- Powers **[pytspredit](https://github.com/cefet-rj-dal/pytspredit)** (time series prediction)
+  and **[pyharbinger](https://github.com/cefet-rj-dal/pyharbinger)** (time series event detection).
 
 ## Installation
-
-Install the latest release from PyPI:
 
 ```bash
 pip install pydaltoolbox
 ```
 
-> **Beta:** the v1 foundation is released and new features are landing incrementally
-> (one release at a time) on the way to the `1.0.0` launch. The badge above always shows
-> the latest version. Feedback and issues are very welcome.
-
-The development version is available on GitHub:
+Optional extras for pattern mining (`mlxtend`), gradient boosting (`xgboost`), and plotting
+(`matplotlib`):
 
 ```bash
-pip install git+https://github.com/cefet-rj-dal/pydaltoolbox.git
+pip install "pydaltoolbox[patterns,xgboost,viz]"
 ```
 
-For a local, editable clone (for contributing or running the examples):
-
-```bash
-git clone https://github.com/cefet-rj-dal/pydaltoolbox.git
-cd pydaltoolbox
-pip install -e ".[dev]"
-pytest
-```
-
----
-
-## First experiment
+## Quickstart
 
 ```python
 import pydaltoolbox as dal
@@ -63,95 +44,67 @@ train, test = split["train"], split["test"]
 
 model = dal.ClaDtree("Species", slevels, random_state=42).fit(train)
 
-pred = model.predict(test.drop(columns="Species"))   # pass only the features
+pred = model.predict(test.drop(columns="Species"))
 ev = model.evaluate(test["Species"], pred)
 print(ev["metrics"])
 ```
 
----
+## What's included
 
-## Documentation
+Every component extends the Experiment Line base classes (`DalBase`, `DalTransform`,
+`DalLearner`, `Predictor`) so preprocessing, modeling, sampling, evaluation, and tuning
+compose uniformly.
 
-- [Processed examples](examples/) — notebooks executed end to end, with real output
-  embedded (the "processed documentation", analogous to the R package's `examples/`).
-- [develop/planejamento.md](develop/planejamento.md) — the migration roadmap (phases, scope, status).
-- [develop/deploy.md](develop/deploy.md) — step-by-step guide to publish the package to PyPI.
+| Group | Classes & Functions |
+|---|---|
+| **Core Experiment Line** | `DalBase`, `DalTransform`, `DalLearner`, `Predictor`, `adjust_dataframe`, `adjust_matrix`, `adjust_factor`, `adjust_class_label` |
+| **Sampling** | `DataSample`, `SampleRandom`, `SampleStratified`, `SampleSimple`, `SampleGroups`, `train_test_from_folds` |
+| **Transformations** | `MinMax`, `ZScore`, `NaRemoval`, `ImputationSimple`, `ImputationPredictive`, `ImputationTree`, `OutliersBoxplot`, `OutliersGaussian`, `CategMapping`, `DtPca`, `FeatureSelectionCorr`, `FeatureSelectionLasso`, `FeatureSelectionInfoGain`, `FeatureSelectionFss`, `FeatureSelectionStepwise`, `FeatureSelectionRelief`, `FeatureGeneration`, `Aggregation`, `HierarchyCut`, `Smoothing`, `SmoothingInter`, `SmoothingFreq`, `SmoothingQuantization`, `SmoothingCluster`, `SampleBalance`, `BalSubsampling`, `BalOversampling`, `FitCurvatureMin`, `FitCurvatureMax` |
+| **Classification** | `Classification`, `ClaDtree`, `ClaRpart`, `ClaKnn`, `ClaNb`, `ClaRf`, `ClaBagging`, `ClaBoosting`, `ClaSvm`, `ClaMlp`, `ClaGlm`, `ClaMultinom`, `ClaGlmnet`, `ClaMajority`, `ClaXgboost` (`[xgboost]`) |
+| **Regression** | `Regression`, `RegLm`, `RegDtree`, `RegKnn`, `RegRf`, `RegSvm`, `RegMlp` |
+| **Clustering** | `Clusterer`, `ClusterKmeans`, `ClusterDbscan`, `ClusterGmm`, `ClusterHclust`, `ClusterPam`, `ClusterCmeans` |
+| **Pattern mining** | `PatternMiner`, `PatUtils`, `PatApriori` (`[patterns]`), `PatPrefixSpan` (native), `RuleFilter`, `RuleFilterNone`, `RuleFilterDara`, `RuleFilterInterest`, `dara`, `dara_score`, `SupportThreshold`, `ConfidenceThreshold`, `pat_rules_tidy` |
+| **Tuning** | `DalTune`, `ClaTune`, `RegTune`, `CluTune` |
+| **Autoencoder bases** | `AutoencBaseE`, `AutoencBaseEd` (for extension) |
+| **Visualization** (`[viz]`) | `plot_hist`, `plot_density`, `plot_density_class`, `plot_boxplot`, `plot_boxplot_class`, `plot_bar`, `plot_groupedbar`, `plot_stackedbar`, `plot_lollipop`, `plot_pieplot`, `plot_radar`, `plot_scatter`, `plot_points`, `plot_correlation`, `plot_parallel`, `plot_pixel`, `plot_dendrogram` |
+| **Datasets** | `datasets.iris()`, `datasets.diabetes()`, `datasets.boston()` |
 
-The example sources live under [notebooks/](notebooks/) (jupytext Markdown) and are
-rendered into [examples/](examples/) by:
+## Guided Tutorial Track
 
-```bash
-pip install -e ".[docs,patterns,xgboost,viz]"
-python notebooks/conversor.py
-```
+If you are new to `pydaltoolbox`, start with the guided tutorials in the
+[GitHub examples collection](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/examples/README.md):
 
----
+- [Tutorials](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/examples/tutorial/README.md) — a
+  structured learning path with semantic numbering blocks covering Experiment Line
+  foundations, classification workflows, workflow transfer across tasks, and custom
+  extensions.
 
-## Status
+## Thematic Example Collections
 
-Beta — the v1 foundation is complete and Cycle 1 is extending coverage toward `1.0.0`
-(see the [roadmap](develop/planejamento.md) for the live plan and version map). Implemented:
+If you already know the basic Experiment Line workflow, jump directly to any thematic
+example collection on GitHub:
 
-- **Core Experiment Line:** `DalBase`, `DalTransform`, `DalLearner`, `Predictor`,
-  `set_params`, and the `adjust_*` helpers.
-- **Sampling:** `SampleRandom`, `SampleStratified` (`train_test`, `k_fold`),
-  `train_test_from_folds`.
-- **Classification:** `Classification` base + `ClaDtree`, `ClaRpart`, `ClaKnn`,
-  `ClaNb`, `ClaRf`, `ClaBagging`, `ClaBoosting`, `ClaSvm`, `ClaMlp`, `ClaGlm`,
-  `ClaMultinom`, `ClaGlmnet`, `ClaMajority`; `ClaXgboost` (gradient boosting) needs
-  the optional `[xgboost]` extra (`pip install pydaltoolbox[xgboost]`) *(0.13.0)*.
-- **Regression:** `Regression` base + `RegLm`, `RegDtree`, `RegKnn`, `RegRf`,
-  `RegSvm`, `RegMlp`.
-- **Clustering:** `Clusterer` base + metrics + `ClusterKmeans`, `ClusterDbscan`,
-  `ClusterGmm`, `ClusterHclust`, `ClusterPam`, `ClusterCmeans` *(0.6.0)*.
-- **Transformations:**
-  - normalization: `MinMax`, `ZScore`
-  - cleaning: `NaRemoval`, `ImputationSimple`, `OutliersBoxplot`, `OutliersGaussian`
-  - predictive imputation: `ImputationPredictive`, `ImputationTree` *(0.3.0)*
-  - encoding / projection: `CategMapping`, `DtPca`
-  - feature selection: `FeatureSelectionCorr`, `Lasso`, `InfoGain`, `Fss`, `Stepwise`, `Relief`
-  - feature engineering: `FeatureGeneration`, `Aggregation`, `HierarchyCut` *(0.4.0)*
-  - smoothing: `SmoothingInter`, `SmoothingFreq`, `SmoothingQuantization`, `SmoothingCluster` *(0.2.0)*
-  - balancing: `SampleBalance`, `BalSubsampling`, `BalOversampling`
-  - sampling: `SampleSimple`, `SampleGroups` *(0.5.0)*
-  - curvature helpers: `FitCurvatureMin`, `FitCurvatureMax`
-- **Pattern mining:** `PatternMiner` base + `PatUtils` + `PatApriori` (frequent
-  itemsets and association rules) *(0.9.0)*; rule filters `RuleFilter` / `RuleFilterNone` /
-  `RuleFilterDara` + the `dara` divergent-association ranking *(0.10.0)*; `RuleFilterInterest`
-  and support/confidence auto-estimation `SupportThreshold` / `ConfidenceThreshold`
-  *(0.11.0)*; `PatPrefixSpan` sequential pattern mining (native PrefixSpan) *(0.12.0)*.
-  `PatApriori` and the rule filters need the optional `[patterns]` extra
-  (`pip install pydaltoolbox[patterns]`, brings `mlxtend`); `PatPrefixSpan` is pure
-  numpy/pandas.
-- **Visualization:** `plot_*` functions returning a matplotlib `Axes`; need the optional
-  `[viz]` extra (`pip install pydaltoolbox[viz]`, brings `matplotlib`).
-  - distribution / comparison: `plot_hist`, `plot_density`, `plot_density_class`,
-    `plot_boxplot`, `plot_boxplot_class`, `plot_bar`, `plot_groupedbar`, `plot_stackedbar`,
-    `plot_lollipop`, `plot_pieplot`, `plot_radar` *(0.14.0)*
-  - relation / structure: `plot_scatter`, `plot_points`, `plot_correlation`,
-    `plot_parallel`, `plot_pixel`, `plot_dendrogram` *(0.15.0)*
-    (time-series plots `plot_series` / `plot_ts` / `plot_ts_pred` moved to `pytspredit`)
+- [Transformations](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/examples/transf/README.md) — sampling, cleaning, imputation, scaling, encoding, smoothing, balancing, feature selection, aggregation, and dimensionality reduction.
+- [Classification](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/examples/classification/README.md) — foundations, linear models, kNN, probabilistic models, SVM, neural networks, ensembles, and model selection.
+- [Regression](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/examples/regression/README.md) — linear models, flexible and nonlinear learners, ensembles, and hyperparameter tuning.
+- [Clustering](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/examples/clustering/README.md) — partitional, density-based, hierarchical, fuzzy, and Gaussian mixture clustering, plus cluster tuning.
+- [Pattern mining](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/examples/patterns/README.md) — frequent itemsets, association rules (`PatApriori`), rule filtering (`RuleFilterDara`, `RuleFilterInterest`), threshold estimation, and sequential pattern mining (`PatPrefixSpan`).
+- [Graphics](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/examples/graphics/README.md) — distribution, comparison, relationship, and structure visualizations with matplotlib.
+- [Custom extensions](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/examples/custom/README.md) — adding custom transformations and learners while preserving the DAL Experiment Line contract.
 
-  (The advanced/basic scatter matrices `plot_pair` / `plot_pair_adv` live as course
-  extensions in the [datamining](https://github.com/eogasawara/datamining) repo, since
-  the R originals relied on `GGally`; use `pandas.plotting.scatter_matrix` directly.)
-- **Tuning:** `DalTune` base + `ClaTune`, `RegTune`, `CluTune`.
-- **Autoencoder bases:** `AutoencBaseE`, `AutoencBaseEd` (identity, for extension).
-- **Reference datasets:** `datasets.iris()`, `datasets.diabetes()`, `datasets.boston()`.
+## Main Capabilities
 
-Wrappers are thin adapters over scikit-learn / numpy / pandas, each reproducing the R
-backend's default behavior (e.g. SVM standardizes inputs like `e1071`, trees pre-prune
-like `tree`/`rpart`). Pattern mining is complete (Cycle 1 done), `ClaXgboost` adds the
-`[xgboost]` extra, and the graphics family (21 `plot_*`, `[viz]`) is complete as of 0.15.0
-(Cycle 2); see the [roadmap](develop/planejamento.md). Next milestone: 1.0.0 stabilization.
-
----
+- **Unified Experiment Line abstractions** for data transformations, learners, predictors, samplers, evaluators, and hyperparameter tuners.
+- **Comprehensive data preprocessing** covering scaling, outlier removal, simple and predictive imputation, categorical encoding, PCA, smoothing, class balancing, aggregation, and feature selection.
+- **Supervised and unsupervised modeling** spanning 14+ classifiers, 6 regressors, and 6 clustering algorithms with consistent evaluation metrics and tuning (`ClaTune`, `RegTune`, `CluTune`).
+- **Pattern mining** supporting frequent itemsets, association rule mining, divergent-association ranking (`dara`), automatic threshold estimation, and native sequential pattern mining (`PatPrefixSpan`).
+- **Visualization and extensibility** with 17 matplotlib plotting utilities (`[viz]`) and clean base classes (`DalTransform`, `Classification`, `Regression`, `Clusterer`, `AutoencBaseE`/`AutoencBaseEd`) for custom extensions.
 
 ## Related DAL projects
 
-- [DAL Toolbox — R sibling implementation](https://github.com/cefet-rj-dal/daltoolbox)
-- [tspredit (R)](https://github.com/cefet-rj-dal/tspredit)
-- [harbinger (R)](https://github.com/cefet-rj-dal/harbinger)
+- [pytspredit](https://github.com/cefet-rj-dal/pytspredit) — time series prediction (Python)
+- [pyharbinger](https://github.com/cefet-rj-dal/pyharbinger) — time series event detection (Python)
+- [daltoolbox](https://github.com/cefet-rj-dal/daltoolbox) / [tspredit](https://github.com/cefet-rj-dal/tspredit) / [harbinger](https://github.com/cefet-rj-dal/harbinger) — R originals
 - [Data Analytics Lab](https://eic.cefet-rj.br/~dal/)
 
 ## License
