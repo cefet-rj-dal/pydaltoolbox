@@ -4,13 +4,16 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pydaltoolbox"
-version = "1.0.707"
+version = "1.0.717"
 description = "Leveraging Experiment Lines for Data Analytics (Python port of the R daltoolbox framework)"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [
-  { name = "Eduardo Ogasawara" },
+  { name = "Eduardo Ogasawara", email = "eogasawara@ieee.org" },
+  { name = "Rafaelli Coutinho", email = "rafaelli.coutinho@cefet-rj.br" },
+  { name = "Diego Carvalho", email = "d.carvalho@ieee.org" },
+  { name = "Jorge Soares", email = "jorge.soares@cefet-rj.br" },
   { name = "Benjamin Sperl" },
 ]
 maintainers = [
