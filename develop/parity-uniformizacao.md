@@ -247,9 +247,13 @@ dos dois lados, perguntando ao Eduardo antes de editar o R".
   (backend Levene/Shapiro R≠scipy), KSWIN/PADD (estocástico), e as famílias sketch/multivariate/
   structural/statistical/adaptação (M-E4), mais o split do `test_quality_detectors.py` (M-E5).
   Roteiro em `dalheimdall/develop/parity.md §6`. **`dalheimdall` agora está pip-instalado
-  (editável)** — os guards rodam sem `PYTHONPATH=src`. **M-E4 parcial ✔**: família multivariate
-  `dfr_kldist`→`DfrKldist` committed (exato, divergência KL ≤1e-9, `multivariate.R`). Falta:
-  sketch/online, structural, statistical, `dfr_aedd`, studentized, adaptação, e o split M-E5.
+  (editável)** — os guards rodam sem `PYTHONPATH=src`. **M-E4 avançado ✔**: committed exatos —
+  multivariate `kldist`, sketch `iks` (exact-under-seed), statistical `onlinebcp`, structural
+  `dde` (JS). **M-E5 ✔**: `test_quality_detectors.py` dividido em `test_quality_contract.py`
+  (higiene+contrato) e `test_quality_math.py` (invariantes vs scipy). **11 detectores com
+  paridade R real; 104 testes verdes.** Falta (natureza diferente): janela-grande
+  (psi/cosine/eikmeans/mmqt, greedyks/qts, llr2), backend (LBDD/MCDD), estocástico (KSWIN/PADD),
+  torch (aedd/studd), adaptação, e um `mapeamento.md` do dalheimdall.
 
 ### Fase F — transversal (esforço baixo, fecha a uniformização)
 - **F1.** Opcional: util compartilhado (copiado, não dependência) `load_ref(fam)` /
