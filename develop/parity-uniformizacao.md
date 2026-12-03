@@ -226,18 +226,24 @@ dos dois lados, perguntando ao Eduardo antes de editar o R".
 ### Fase D — pyharbinger: alinhamento fino (esforço mínimo)
 - **D1.** Já conforme. Só conferir legenda/cabeçalho comum e presença do README da pasta parity.
 
-### Fase E — dalheimdall: criar a paridade R↔Python do zero (esforço alto)
-- **E1.** Escrever `dalheimdall/develop/parity.md` (perfil R) derivando do backbone, com os
-  invariantes de detecção de *drift*.
-- **E2.** Definir invariantes por família de detector (ex.: DDM/EDDM/HDDM/ADWIN/KSWIN → o
-  **vetor `drifted` por observação** e/ou o **índice do primeiro drift** sobre stream congelado;
-  IKS/KS → a **estatística**, que já casa com scipy).
-- **E3.** Criar `dalheimdall/develop/parity/` com stream(s) congelado(s) em CSV + geradores
-  `<fam>.R` que fazem `load_all` do repo R `heimdall` (v1.5.717) e escrevem `<fam>_ref.json`.
-- **E4.** Expandir a guarda única em um `test_quality_<fam>.py` por família (carrega JSON,
-  compara contra R); **manter** os checks vs scipy como invariante adicional e **separar** a
-  higiene docstring/contrato num `test_quality_contract.py`.
-- **E5.** Montar a matriz autoritativa de detectores em `parity.md` + `mapeamento.md`.
+### Fase E — dalheimdall: criar a paridade R↔Python do zero (esforço alto) — **INICIADA**
+- **E1. ✔** `dalheimdall/develop/parity.md` escrito (perfil R, derivando do backbone), com os
+  invariantes por família de detector de *drift* e a matriz (família error-based preenchida,
+  demais como rollout M-E2…E5).
+- **E2. ✔ (error-based)** Invariante definido e validado: **saída numérica por passo ≤1e-9** +
+  **vetor de decisão de drift exato** (+ primeiro-drift e `drifted`). (Descoberta estrutural:
+  `fit()` guarda só a coluna numérica nos dois lados; a flag vem de `update_state()`.)
+- **E3. ✔ (error-based)** `dalheimdall/develop/parity/` criado: `error_stream.csv` congelado +
+  `error_based.R` (`load_all` do heimdall, R 4.5.0) → `error_based_ref.json` **gerado de verdade**
+  (ddm/eddm/hddm; drift @84/@112/@88).
+- **E4. ✔ (error-based) / rollout** `tests/test_quality_error_based.py` criado (6 testes verdes,
+  carrega o JSON, compara numérico ≤1e-9 + drift exato). **Achado 🐞:** 5 docstrings da família
+  error-based prometiam uma coluna `drift` inexistente → corrigidos (`DfrDdm/Eddm/Hddm/Ecdd/Cusum`).
+  A separação do `test_quality_detectors.py` em `test_quality_contract.py` + guardas por família,
+  e os checks vs scipy como invariante adicional, ficam no rollout (M-E5).
+- **E5. (rollout)** Estender a `error_based.R` (ECDD/CUSUM) e cobrir as demais famílias
+  (univariate window / sketch / multivariate / adaptação); matriz autoritativa + `mapeamento.md`.
+  Roteiro registrado em `dalheimdall/develop/parity.md §6` (M-E2…E5).
 
 ### Fase F — transversal (esforço baixo, fecha a uniformização)
 - **F1.** Opcional: util compartilhado (copiado, não dependência) `load_ref(fam)` /
