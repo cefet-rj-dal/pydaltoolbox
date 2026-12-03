@@ -241,9 +241,13 @@ dos dois lados, perguntando ao Eduardo antes de editar o R".
   error-based prometiam uma coluna `drift` inexistente → corrigidos (`DfrDdm/Eddm/Hddm/Ecdd/Cusum`).
   A separação do `test_quality_detectors.py` em `test_quality_contract.py` + guardas por família,
   e os checks vs scipy como invariante adicional, ficam no rollout (M-E5).
-- **E5. (rollout)** Estender a `error_based.R` (ECDD/CUSUM) e cobrir as demais famílias
-  (univariate window / sketch / multivariate / adaptação); matriz autoritativa + `mapeamento.md`.
-  Roteiro registrado em `dalheimdall/develop/parity.md §6` (M-E2…E5).
+- **E5. (rollout em andamento)** **M-E2 ✔** (ECDD/CUSUM exatos, na `error_based.R`); **M-E3
+  parcial ✔** (ADWIN/PageHinkley exatos, `univariate.R` + `univariate_ref.json` +
+  `test_quality_univariate.py`; 14 testes de paridade verdes no total). Falta: LBDD/MCDD
+  (backend Levene/Shapiro R≠scipy), KSWIN/PADD (estocástico), e as famílias sketch/multivariate/
+  structural/statistical/adaptação (M-E4), mais o split do `test_quality_detectors.py` (M-E5).
+  Roteiro em `dalheimdall/develop/parity.md §6`. **`dalheimdall` agora está pip-instalado
+  (editável)** — os guards rodam sem `PYTHONPATH=src`.
 
 ### Fase F — transversal (esforço baixo, fecha a uniformização)
 - **F1.** Opcional: util compartilhado (copiado, não dependência) `load_ref(fam)` /
