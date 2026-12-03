@@ -9,10 +9,13 @@ comparing the SELECTED FEATURE SET. The deterministic selectors reproduce R exac
   quasi-separable breast_cancer are inherently penalty-/solver-sensitive and only
   agree approximately; they are checked loosely (non-empty, mostly overlapping).
 
-The R-verified sets are hard-coded here as the parity contract; the selectors are
-native numpy / plain LinearRegression, so they are stable across backend versions.
+The R-verified sets live in ``develop/parity/feature_selection_ref.json`` (loaded below) as
+the parity contract; the selectors are native numpy / plain LinearRegression, so they are
+stable across backend versions.
 """
+import json
 import warnings
+from pathlib import Path
 
 import pandas as pd
 from sklearn.datasets import load_breast_cancer
@@ -20,6 +23,10 @@ from sklearn.datasets import load_breast_cancer
 import pydaltoolbox as dal
 
 warnings.filterwarnings("ignore")
+
+_REF = Path(__file__).resolve().parents[1] / "develop" / "parity" / "feature_selection_ref.json"
+with open(_REF, encoding="utf-8") as _fh:
+    _R = json.load(_fh)
 
 
 def _breast():
@@ -35,19 +42,11 @@ def _sel(model, data):
     return set(model.fit(data).selected)
 
 
-# R-verified selected sets (featsel_samesplit.R) ---------------------------------
-FSS_DIABETES = {"bmi", "bp", "s1", "s2", "s4", "s5", "s6", "sex"}
-STEPWISE_GAUSS_DIABETES = {"bmi", "bp", "s1", "s2", "s5", "sex"}
-RELIEF_TOP10_BREAST = {
-    "mean_area", "mean_concave_points", "mean_perimeter", "mean_radius",
-    "mean_texture", "worst_area", "worst_concave_points", "worst_perimeter",
-    "worst_radius", "worst_texture",
-}
-INFOGAIN_TOP10_BREAST = {
-    "area_error", "mean_area", "mean_concave_points", "mean_concavity",
-    "mean_perimeter", "mean_radius", "worst_area", "worst_concave_points",
-    "worst_perimeter", "worst_radius",
-}
+# R-verified selected sets (develop/parity/feature_selection_ref.json) ------------
+FSS_DIABETES = set(_R["fss_diabetes"])
+STEPWISE_GAUSS_DIABETES = set(_R["stepwise_gauss_diabetes"])
+RELIEF_TOP10_BREAST = set(_R["relief_top10_breast"])
+INFOGAIN_TOP10_BREAST = set(_R["infogain_top10_breast"])
 
 
 def test_corr_keeps_all_diabetes_features():

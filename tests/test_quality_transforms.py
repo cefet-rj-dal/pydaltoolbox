@@ -11,7 +11,9 @@ noise. All eight checked transforms match exactly; two gaps were fixed to get th
 
 These guards encode the fixes so neither can silently regress.
 """
+import json
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -19,6 +21,10 @@ import pytest
 import pydaltoolbox as dal
 
 warnings.filterwarnings("ignore")
+
+_REF = Path(__file__).resolve().parents[1] / "develop" / "parity" / "transforms_ref.json"
+with open(_REF, encoding="utf-8") as _fh:
+    _R = json.load(_fh)
 
 
 def _iris():
@@ -39,10 +45,7 @@ def test_zscore_uses_sample_sd():
 def test_categ_mapping_keeps_columns_and_names():
     iris = _iris()
     out = dal.CategMapping("Species").fit(iris).transform(iris)
-    assert list(out.columns) == [
-        "sepal_length", "sepal_width", "petal_length", "petal_width",
-        "Species_setosa", "Species_versicolor", "Species_virginica",
-    ]
+    assert list(out.columns) == _R["categ_mapping_columns"]
     dummies = out[["Species_setosa", "Species_versicolor", "Species_virginica"]]
     assert (dummies.sum(axis=1) == 1).all()  # exactly one level per row
 
@@ -56,6 +59,5 @@ def test_dt_pca_matches_prcomp_scaling():
     # scores match R prcomp up to sign/float noise (R-verified first two rows)
     out = pca.transform(iris)
     got = out[["PC1", "PC2"]].abs().to_numpy()
-    r_first_rows = np.array([[2.25714117564812, 0.4784238321249],
-                             [2.07401301519962, 0.67188268702736]])
+    r_first_rows = np.array(_R["dt_pca_abs_first_rows"])
     assert got[:2] == pytest.approx(r_first_rows, abs=1e-9)

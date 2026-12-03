@@ -1,0 +1,25 @@
+{
+  "_source": "daltoolbox/develop/parity/patterns_apriori_samesplit.R",
+  "_note": "R arules on the 5-transaction basket. Frequent itemsets+supports are identical; single-item-consequent rules match on support/confidence/lift. mlxtend additionally emits multi-item-consequent rules (documented structural property, asserted separately in the guard).",
+  "supp": 0.4,
+  "conf": 0.6,
+  "itemsets": [
+    {"items": ["milk"], "support": 0.8},
+    {"items": ["bread"], "support": 0.8},
+    {"items": ["butter"], "support": 0.6},
+    {"items": ["milk", "bread"], "support": 0.6},
+    {"items": ["milk", "butter"], "support": 0.6},
+    {"items": ["bread", "butter"], "support": 0.4},
+    {"items": ["milk", "bread", "butter"], "support": 0.4}
+  ],
+  "rules": [
+    {"lhs": ["butter"], "rhs": ["milk"], "support": 0.6, "confidence": 1.0, "lift": 1.25},
+    {"lhs": ["milk"], "rhs": ["butter"], "support": 0.6, "confidence": 0.75, "lift": 1.25},
+    {"lhs": ["bread"], "rhs": ["milk"], "support": 0.6, "confidence": 0.75, "lift": 0.9375},
+    {"lhs": ["milk"], "rhs": ["bread"], "support": 0.6, "confidence": 0.75, "lift": 0.9375},
+    {"lhs": ["bread", "butter"], "rhs": ["milk"], "support": 0.4, "confidence": 1.0, "lift": 1.25},
+    {"lhs": ["butter"], "rhs": ["bread"], "support": 0.4, "confidence": 0.667, "lift": 0.833},
+    {"lhs": ["butter", "milk"], "rhs": ["bread"], "support": 0.4, "confidence": 0.667, "lift": 0.833},
+    {"lhs": ["bread", "milk"], "rhs": ["butter"], "support": 0.4, "confidence": 0.667, "lift": 1.111}
+  ]
+}

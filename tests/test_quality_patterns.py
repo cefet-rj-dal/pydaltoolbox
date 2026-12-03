@@ -13,7 +13,9 @@ Paired against R arules on the identical transactions (see
 PrefixSpan (sequences) and DARA were validated identical to cSPADE and to the
 paper/R in earlier work; those live in test_pattern_prefixspan.py / test_pattern_dara.py.
 """
+import json
 import warnings
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -21,6 +23,10 @@ import pytest
 from pydaltoolbox import PatApriori
 
 warnings.filterwarnings("ignore")
+
+_REF = Path(__file__).resolve().parents[1] / "develop" / "parity" / "patterns_ref.json"
+with open(_REF, encoding="utf-8") as _fh:
+    _R = json.load(_fh)
 
 
 def _basket():
@@ -34,17 +40,11 @@ def _basket():
     )
 
 
-# R arules single-consequent rules on this basket (patterns_apriori_samesplit.R):
-# (lhs, rhs) -> (support, confidence, lift)
+# R arules single-consequent rules on this basket
+# (develop/parity/patterns_ref.json): (lhs, rhs) -> (support, confidence, lift)
 R_RULES = {
-    (("butter",), ("milk",)): (0.6, 1.0, 1.25),
-    (("milk",), ("butter",)): (0.6, 0.75, 1.25),
-    (("bread",), ("milk",)): (0.6, 0.75, 0.9375),
-    (("milk",), ("bread",)): (0.6, 0.75, 0.9375),
-    (("bread", "butter"), ("milk",)): (0.4, 1.0, 1.25),
-    (("butter",), ("bread",)): (0.4, 0.667, 0.833),
-    (("butter", "milk"), ("bread",)): (0.4, 0.667, 0.833),
-    (("bread", "milk"), ("butter",)): (0.4, 0.667, 1.111),
+    (tuple(sorted(r["lhs"])), tuple(sorted(r["rhs"]))): (r["support"], r["confidence"], r["lift"])
+    for r in _R["rules"]
 }
 
 
@@ -54,11 +54,7 @@ def test_apriori_itemsets_match_arules():
         frozenset(s): round(float(sup), 3)
         for s, sup in zip(miner.discover(_basket())["itemsets"], miner.discover(_basket())["support"])
     }
-    expected = {
-        frozenset(["milk"]): 0.8, frozenset(["bread"]): 0.8, frozenset(["butter"]): 0.6,
-        frozenset(["milk", "bread"]): 0.6, frozenset(["milk", "butter"]): 0.6,
-        frozenset(["bread", "butter"]): 0.4, frozenset(["milk", "bread", "butter"]): 0.4,
-    }
+    expected = {frozenset(it["items"]): round(float(it["support"]), 3) for it in _R["itemsets"]}
     assert found == expected
 
 

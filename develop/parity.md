@@ -1,5 +1,10 @@
 # Parity Verification for Data-Science/AI Ports: A Reproducible Methodology
 
+*Canonical backbone for the DAL ports. Uniformization standard across the five Python ports:
+[`parity-uniformizacao.md`](parity-uniformizacao.md). This repo uses **Profile R**
+(reimplementation): tolerance tied to the mechanism (exact ≤1e-9 / near-exact / backend /
+stochastic). Legend of verdicts is shared across ports.*
+
 > **Purpose.** This document records the method we used to verify that `pydaltoolbox`
 > (a Python port) faithfully reproduces `daltoolbox` (the original R package), and
 > generalizes it into a reusable protocol. It is written as the methodological backbone
@@ -287,19 +292,34 @@ column-set/naming alignment (reference). Locked by `tests/test_quality_transform
 
 ## 10. Results of applying this protocol to `daltoolbox` → `pydaltoolbox`
 
-| Family            | Verdict                                   | Defects found & fixed                                  |
-|-------------------|-------------------------------------------|--------------------------------------------------------|
-| Regression        | parity; 1 defect                          | tree overfit → `mindev` (port)                         |
-| Classification    | parity; 1 defect                          | `cla_glm` prediction inversion (**original**)          |
-| Clustering        | parity; 3 defects                         | kmeans `nstart` (original); dbscan eps off-by-one + curvature detector (port) |
-| Feature selection | parity; no defects                        | lasso & binomial-stepwise benign (CV-λ / separation)   |
-| Pattern mining    | parity; no defects                        | itemsets identical; rules differ only by multi-item consequents (structural) |
-| Transformations   | exact parity; 2 fixes                     | PCA `ddof=1` scaling (port); one-hot column-set/naming aligned (reference) |
+**Shared verdict legend** (uniform across the DAL ports; see
+[`parity-uniformizacao.md`](parity-uniformizacao.md)):
+**exact** (≤~1e-9, deterministic) · **near-exact** (≤~1e-3, same method/float path) ·
+**backend** (benign-numeric: params match, solver differs) · **stochastic** (benign-RNG:
+algorithm + noise scale faithful, values differ) · **quality** (adaptive/stochastic method →
+compare the outcome, not values) · **value-wise** (deterministic transform, element-for-element) ·
+**selected-set** (the decision set, not its order/representation) · **structural** (differing
+output definitions; shared sub-structure asserted) · **++** (algorithmic improvement; gate =
+beats baseline) · **✨** (new interface; no R counterpart) · **🐞** (bug fixed on both sides).
+*(The **bridge-exact** verdict — bit-for-bit over a reticulate bridge — belongs to Profile D;
+it does not arise in this reimplementation port.)*
 
-Six families; **seven fixes** — six genuine defects (RegDtree overfit, `cla_glm`
-inversion, k-means `nstart`, DBSCAN `eps` off-by-one, the curvature detector, and the PCA
-`ddof` scaling) plus one convention alignment (one-hot). **Three of the fixes landed on the
-*reference* side** (`cla_glm`, k-means `nstart`, one-hot), i.e. parity testing improved the
-original R package, not only the port. Every remaining disagreement is explained as benign
-with evidence. Each result is reproducible from the scripts and frozen inputs in
-`daltoolbox/develop/parity/` and locked by `tests/test_quality_*.py`.
+This is a **Profile R** port (reimplementation). Matrix keyed to each guard and its generator
+in [`develop/parity/`](parity/):
+
+| Family (R → Py) | Invariant | Verdict | Evidence | Guard / generator |
+|---|---|---|---|---|
+| Regression (diabetes) | test R² on the shared split | **backend** 🐞 | tree overfit fixed via `mindev`→`min_impurity_decrease` (port); other learners agree | `test_quality_regression.py` · `regression_diabetes.R` |
+| Classification (breast) | test accuracy on the shared split | **backend** 🐞 | `cla_glm` prediction inversion fixed (**reference**): acc 0.04→0.96 | `test_quality_classification.py` · `classification_breast.{py,R}` |
+| Clustering (iris) | external agreement (purity) | **quality** 🐞 | kmeans `nstart` (reference); DBSCAN `eps` off-by-one + curvature detector (port) | `test_quality_clustering.py` · `clustering_iris.{py,R}` |
+| Feature selection | the **selected set** | **selected-set** / **backend** | corr/fss/ReliefF/info-gain/gaussian-stepwise exact; lasso & binomial-stepwise benign (CV-λ / separation) | `test_quality_feature_selection.py` · `featsel.{py,R}` · `feature_selection_ref.json` |
+| Pattern mining (apriori) | itemset/rule set + support/conf/lift | **exact** / **structural** | itemsets+supports identical; single-consequent rules match; extra multi-consequent rules are an mlxtend backend property | `test_quality_patterns.py` · `patterns_apriori.{py,R}` · `patterns_ref.json` |
+| Transformations (iris) | the **full transformed matrix** | **value-wise** 🐞 | all 8 transforms ≤1e-9; PCA `ddof=1` scaling (port); one-hot column-set/naming aligned (reference) | `test_quality_transforms.py` · `transforms.{py,R}` · `transforms_ref.json` |
+
+Six families; **seven fixes** — six genuine defects (RegDtree overfit, `cla_glm` inversion,
+k-means `nstart`, DBSCAN `eps` off-by-one, the curvature detector, and the PCA `ddof` scaling)
+plus one convention alignment (one-hot). **Three of the fixes landed on the *reference* side**
+(`cla_glm`, k-means `nstart`, one-hot), i.e. parity testing improved the original R package, not
+only the port. Every remaining disagreement is explained as benign with evidence. Each result is
+reproducible from the scripts and frozen inputs in [`develop/parity/`](parity/) (migrated here
+from the R repo) and locked by `tests/test_quality_*.py`.

@@ -1,3 +1,6 @@
+# Parity comparison intermediates (regenerable)
+develop/parity/out_*.csv
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
