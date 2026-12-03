@@ -250,10 +250,12 @@ dos dois lados, perguntando ao Eduardo antes de editar o R".
   (editável)** — os guards rodam sem `PYTHONPATH=src`. **M-E4 avançado ✔**: committed exatos —
   multivariate `kldist`, sketch `iks` (exact-under-seed), statistical `onlinebcp`, structural
   `dde` (JS). **M-E5 ✔**: `test_quality_detectors.py` dividido em `test_quality_contract.py`
-  (higiene+contrato) e `test_quality_math.py` (invariantes vs scipy). **11 detectores com
-  paridade R real; 104 testes verdes.** Falta (natureza diferente): janela-grande
-  (psi/cosine/eikmeans/mmqt, greedyks/qts, llr2), backend (LBDD/MCDD), estocástico (KSWIN/PADD),
-  torch (aedd/studd), adaptação, e um `mapeamento.md` do dalheimdall.
+  (higiene+contrato) e `test_quality_math.py` (invariantes vs scipy). **Backend/estocástico ✔**:
+  LBDD descobriu-se **exato** (Levene R==scipy, ~1.3e-15) e MCDD **backend** (Shapiro batem; o
+  `comparison_p` e o passo-de-início divergem) — `backend.R` + `test_quality_backend.py`;
+  KSWIN/PADD deferidos (RNG cross-language / rede neural). **13 detectores com paridade R real.**
+  Falta: janela-grande (psi/cosine/eikmeans/mmqt, greedyks/qts, llr2), torch (aedd/studd),
+  adaptação, e um `mapeamento.md` do dalheimdall.
 
 ### Fase F — transversal (esforço baixo, fecha a uniformização)
 - **F1.** Opcional: util compartilhado (copiado, não dependência) `load_ref(fam)` /
