@@ -281,10 +281,12 @@ Varredura sistemática de todas as docstrings (Python) + conferência cruzada da
   Bases/framework/privadas e utilitárias (threshold/cluutils, 0-ref dos dois lados) mantidas.
 
 ## Estado atual (base para o `planejamento.md`)
-- Última release: **pydaltoolbox 0.23.0** (PyPI) — fix de qualidade do `RegDtree`. daltoolbox
-  sem `GGally`; API de padrões simplificada; exemplos 1:1 (107=107); dataset do R = Diabetes.
-- Cobertura: **todo o daltoolbox portado** (Pendências zeradas). **225 testes verdes** + ruff
-  limpos; notebooks renderizam. Testes pareados: **regressão + classificação + clustering** feitos
-  (parity ok; bugs achados e corrigidos: RegDtree, cla_glm, kmeans nstart, dbscan eps/curvatura).
+- Última release: **pydaltoolbox 1.0.727** (Production/Stable, em `origin/main`); marco `1.0.0`
+  alcançado a partir da `1.0.707`. Atualização institucional `CEFET/RJ → UFCIRJ` aplicada.
+  daltoolbox sem `GGally`; API de padrões simplificada; exemplos 1:1 (107=107); dataset do R = Diabetes.
+- Cobertura: **todo o daltoolbox portado** (pendências zeradas). **225+ testes verdes** + ruff
+  limpos; notebooks renderizam. Ciclo de paridade R↔Python concluído (6 famílias; bugs achados e
+  corrigidos: RegDtree, cla_glm, kmeans nstart, dbscan eps/curvatura).
+- Em aberto: **uniformização da paridade** entre repositórios (ver `parity-uniformizacao.md`).
 - Extras opcionais: `[patterns]` (mlxtend), `[xgboost]`, `[viz]` (matplotlib). Núcleo:
   numpy/pandas/scikit-learn.
