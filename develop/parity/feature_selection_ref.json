@@ -1,16 +1,8 @@
 {
-  "_source": "daltoolbox/develop/parity/featsel_samesplit.R",
+  "_source": "pydaltoolbox/develop/parity/featsel.R",
   "_note": "R-verified SELECTED FEATURE SETS. Deterministic selectors (corr/fss/relief/infogain/gaussian-stepwise) reproduce R exactly; lasso and binomial stepwise are penalty-/solver-sensitive and are checked loosely in the guard, not against this reference.",
   "fss_diabetes": ["bmi", "bp", "s1", "s2", "s4", "s5", "s6", "sex"],
   "stepwise_gauss_diabetes": ["bmi", "bp", "s1", "s2", "s5", "sex"],
-  "relief_top10_breast": [
-    "mean_area", "mean_concave_points", "mean_perimeter", "mean_radius",
-    "mean_texture", "worst_area", "worst_concave_points", "worst_perimeter",
-    "worst_radius", "worst_texture"
-  ],
-  "infogain_top10_breast": [
-    "area_error", "mean_area", "mean_concave_points", "mean_concavity",
-    "mean_perimeter", "mean_radius", "worst_area", "worst_concave_points",
-    "worst_perimeter", "worst_radius"
-  ]
+  "relief_top10_breast": ["mean_area", "mean_concave_points", "mean_perimeter", "mean_radius", "mean_texture", "worst_area", "worst_concave_points", "worst_perimeter", "worst_radius", "worst_texture"],
+  "infogain_top10_breast": ["area_error", "mean_area", "mean_concave_points", "mean_concavity", "mean_perimeter", "mean_radius", "worst_area", "worst_concave_points", "worst_perimeter", "worst_radius"]
 }

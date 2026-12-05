@@ -1,7 +1,7 @@
 """Quality / R-parity guards for pattern mining (step 0.23.x).
 
 Paired against R arules on the identical transactions (see
-``daltoolbox/develop/parity/patterns_apriori*``).
+``develop/parity/patterns_apriori.{py,R}``).
 
 - Frequent itemsets and their supports are IDENTICAL to R arules.
 - Single-item-consequent rules match R arules exactly (support/confidence/lift).
@@ -25,8 +25,12 @@ from pydaltoolbox import PatApriori
 warnings.filterwarnings("ignore")
 
 _REF = Path(__file__).resolve().parents[1] / "develop" / "parity" / "patterns_ref.json"
-with open(_REF, encoding="utf-8") as _fh:
-    _R = json.load(_fh)
+pytestmark = pytest.mark.skipif(not _REF.exists(), reason="run develop/parity/patterns_apriori.R")
+
+
+def _load():
+    with open(_REF, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def _basket():
@@ -40,25 +44,23 @@ def _basket():
     )
 
 
-# R arules single-consequent rules on this basket
-# (develop/parity/patterns_ref.json): (lhs, rhs) -> (support, confidence, lift)
-R_RULES = {
-    (tuple(sorted(r["lhs"])), tuple(sorted(r["rhs"]))): (r["support"], r["confidence"], r["lift"])
-    for r in _R["rules"]
-}
-
-
 def test_apriori_itemsets_match_arules():
+    ref = _load()
     miner = PatApriori(target="frequent itemsets", supp=0.4, minlen=1, maxlen=3).fit(_basket())
     found = {
         frozenset(s): round(float(sup), 3)
         for s, sup in zip(miner.discover(_basket())["itemsets"], miner.discover(_basket())["support"])
     }
-    expected = {frozenset(it["items"]): round(float(it["support"]), 3) for it in _R["itemsets"]}
+    expected = {frozenset(it["items"]): round(float(it["support"]), 3) for it in ref["itemsets"]}
     assert found == expected
 
 
 def test_apriori_single_consequent_rules_match_arules():
+    ref = _load()
+    r_rules = {
+        (tuple(sorted(r["lhs"])), tuple(sorted(r["rhs"]))): (r["support"], r["confidence"], r["lift"])
+        for r in ref["rules"]
+    }
     rules = PatApriori(target="rules", supp=0.4, conf=0.6, minlen=2).fit(_basket()).discover(_basket())
     seen = {}
     extra_multi = 0
@@ -74,8 +76,8 @@ def test_apriori_single_consequent_rules_match_arules():
             extra_multi += 1  # mlxtend-only multi-consequent rule
 
     # every single-consequent rule matches arules (tolerant on rounding)
-    assert set(seen) == set(R_RULES)
-    for key, (s, c, lift) in R_RULES.items():
+    assert set(seen) == set(r_rules)
+    for key, (s, c, lift) in r_rules.items():
         gs, gc, gl = seen[key]
         assert gs == pytest.approx(s, abs=1e-3)
         assert gc == pytest.approx(c, abs=1e-3)

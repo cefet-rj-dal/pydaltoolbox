@@ -17,9 +17,11 @@ pm <- fit(pm, trans)
 its <- suppressWarnings(discover(pm, trans))
 itdf <- as(its, "data.frame")
 itdf <- itdf[order(nchar(gsub("[^,]", "", itdf$items)), itdf$items), ]
+itemsets_ref <- vector("list", nrow(itdf))
 for (i in seq_len(nrow(itdf))) {
-  items <- gsub("[{}]", "", itdf$items[i])
-  cat(sprintf("R   %s  supp=%s\n", fmt_set(strsplit(items, ",")[[1]]), round(itdf$support[i], 3)))
+  items <- sort(strsplit(gsub("[{}]", "", itdf$items[i]), ",")[[1]])
+  cat(sprintf("R   %s  supp=%s\n", fmt_set(items), round(itdf$support[i], 3)))
+  itemsets_ref[[i]] <- list(items = I(items), support = round(itdf$support[i], 6))
 }
 
 cat("# rules (supp>=0.4, conf>=0.6)\n")
@@ -28,10 +30,35 @@ pr <- fit(pr, trans)
 rules <- suppressWarnings(discover(pr, trans))
 rdf <- as(rules, "data.frame")
 rdf <- rdf[order(-rdf$support, -rdf$confidence), ]
+rules_ref <- vector("list", nrow(rdf))
 for (i in seq_len(nrow(rdf))) {
   lr <- strsplit(gsub("[{}]", "", rdf$rules[i]), " => ")[[1]]
-  lhs <- fmt_set(strsplit(lr[1], ",")[[1]]); rhs <- fmt_set(strsplit(lr[2], ",")[[1]])
-  cat(sprintf("R   %s => %s  supp=%s conf=%s lift=%s\n", lhs, rhs,
+  lhs_vec <- sort(strsplit(lr[1], ",")[[1]])
+  rhs_vec <- sort(strsplit(lr[2], ",")[[1]])
+  cat(sprintf("R   %s => %s  supp=%s conf=%s lift=%s\n", fmt_set(lhs_vec), fmt_set(rhs_vec),
               round(rdf$support[i], 3), round(rdf$confidence[i], 3), round(rdf$lift[i], 3)))
+  rules_ref[[i]] <- list(
+    lhs = I(lhs_vec),
+    rhs = I(rhs_vec),
+    support = round(rdf$support[i], 6),
+    confidence = round(rdf$confidence[i], 6),
+    lift = round(rdf$lift[i], 6)
+  )
 }
-cat("DONE\n")
+
+ref <- list(
+  `_source` = "pydaltoolbox/develop/parity/patterns_apriori.R",
+  `_note` = "R arules on the 5-transaction basket. Frequent itemsets+supports are identical; single-item-consequent rules match on support/confidence/lift. mlxtend additionally emits multi-item-consequent rules (documented structural property, asserted separately in the guard).",
+  supp = 0.4,
+  conf = 0.6,
+  itemsets = itemsets_ref,
+  rules = rules_ref
+)
+jsonlite::write_json(
+  ref,
+  "c:/Git/dal/pydaltoolbox/develop/parity/patterns_ref.json",
+  auto_unbox = TRUE,
+  pretty = TRUE,
+  digits = 6
+)
+cat("WROTE patterns_ref.json\nDONE\n")

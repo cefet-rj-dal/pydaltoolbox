@@ -20,7 +20,7 @@ artefatos de geração de referência (geradores R + referências) e guardas de 
 
 | Port Python   | Pacote R      | guardas `test_quality_*` | `parity.md` | `develop/parity/` no repo Python | Formato da referência | Relação |
 |---------------|---------------|-------------------------:|:-----------:|:--------------------------------:|-----------------------|---------|
-| **pydaltoolbox**  | daltoolbox    | 6  | ✔ (canônico, 10 §) | ✖ — artefatos no **repo R** `daltoolbox/develop/parity/` | CSV `out_py_*`/`out_r_*` + valores **embutidos** no teste | reimplementação |
+| **pydaltoolbox**  | daltoolbox    | 6  | ✔ (canônico, 10 §) | ✔ | **JSON `<fam>_ref.json`** gerado por `<fam>.R` (+ behavioral guards) | reimplementação |
 | **pytspredit**    | tspredit      | 9  | ✔ (deriva do canônico) | ✔ | **JSON `<fam>_ref.json`** carregado em runtime | reimplementação |
 | **pydaltoolboxdp**| daltoolboxdp  | 11 | ✔ (3-gates, PT)    | ✔ | **JSON `<fam>_ref.json`** + gates `*_reticulate.R` | **delegação (reticulate)** |
 | **pyharbinger**   | harbinger     | 7  | ✔                  | ✔ | **JSON `<fam>_ref.json`** + geradores `<fam>.R` | reimplementação |
@@ -191,7 +191,7 @@ dos dois lados, perguntando ao Eduardo antes de editar o R".
 - **A3. ✔** Cabeçalho padronizado nos quatro `parity.md`; perfil **D (bridge-exact)** declarado
   no dp. (Refinamento completo da legenda de 9 símbolos dentro de cada matriz: pendente, menor.)
 
-### Fase B — pydaltoolbox: migrar para JSON auto-contido (esforço médio) — **QUASE COMPLETA**
+### Fase B — pydaltoolbox: migrar para JSON auto-contido (esforço médio) — **FEITA**
 > **Refinamento descoberto na execução.** Os 6 guards do pydaltoolbox são de **dois tipos**:
 > (a) com **valores R embutidos** (feature_selection: conjuntos; patterns: itemsets/regras;
 > transforms: linhas do PCA + colunas do categ) → viram JSON; e (b) **comportamentais frouxos**
@@ -211,20 +211,26 @@ dos dois lados, perguntando ao Eduardo antes de editar o R".
 - **B4. ✔** `daltoolbox/develop/parity/README.md` reescrito: aponta a migração para o port,
   preserva o resumo dos 3 defeitos corrigidos no lado R. `out_*.csv` git-ignored no pydaltoolbox.
 - **B5. ✔** `parity.md §10` reescrito com a legenda comum de veredictos e a matriz keyed por
-  guarda/gerador em `develop/parity/`. **Resta só (B2-full, menor):** ligar os consumidores R
-  para emitirem o `<fam>_ref.json` diretamente (requer runtime R; hoje a referência JSON foi
-  extraída à mão dos valores já verificados — documentado no README da pasta).
+  guarda/gerador em `develop/parity/` (referência `transforms_samesplit.R` corrigida para
+  `transforms.R`).
+- **B2-full. ✔** `featsel.R`, `patterns_apriori.R` e `transforms.R` ligados para emitir
+  diretamente `feature_selection_ref.json`, `patterns_ref.json` e `transforms_ref.json` via
+  `jsonlite::write_json` (executados via `Rscript --vanilla`; valores idênticos). Os 3 guards
+  JSON (`test_quality_feature_selection/patterns/transforms.py`) padronizados com `_load()` +
+  `pytest.mark.skipif(not _REF.exists(), ...)`.
 
-### Fase C — pydaltoolboxdp: formalizar (esforço baixo — já está quase lá)
-- **C1.** Já conforme (JSON no repo Python, 3 gates, bit-exato). Só: padronizar o cabeçalho/
-  legenda do `parity.md` com o bloco comum (perfil D) e adicionar o `develop/parity/README.md`.
-- **C2.** Uniformizar a localização dos `*_reticulate.R`: hoje a maioria está no repo R e
-  `events_reticulate.R` no repo Python — decidir um único lado (recomendo: gerador de ref no
-  repo Python; gate reticulate pode ficar no repo R `daltoolboxdp`, por precisar do pacote R —
-  documentar a convenção).
+### Fase C — pydaltoolboxdp: formalizar (esforço baixo) — **FEITA**
+- **C1. ✔** Conforme (JSON no repo Python, 3 gates, bit-exato). Cabeçalho Perfil D,
+  `develop/parity/README.md` e legenda de veredictos compartilhada (`bridge-exact` / `exact` /
+  `✨` / `🐞`) adicionados ao `parity.md`.
+- **C2. ✔** Convenção dos `*_reticulate.R` documentada no `develop/parity/README.md`: referências
+  JSON ficam no repo Python (runtime R-free); gates reticulate de classes `daltoolboxdp` ficam no
+  repo R `daltoolboxdp/develop/parity/` (precisam do pacote R instalado); `events_reticulate.R`
+  permanece em `pydaltoolboxdp/develop/parity/` por orquestrar contratos R que vivem no `harbinger`.
 
-### Fase D — pyharbinger: alinhamento fino (esforço mínimo)
-- **D1.** Já conforme. Só conferir legenda/cabeçalho comum e presença do README da pasta parity.
+### Fase D — pyharbinger: alinhamento fino (esforço mínimo) — **FEITA**
+- **D1. ✔** Conforme (`develop/parity/README.md` + cabeçalho Perfil R). Legenda de veredictos
+  de `parity.md §6` alinhada à legenda compartilhada dos ports DAL.
 
 ### Fase E — dalheimdall: criar a paridade R↔Python do zero (esforço alto) — **INICIADA**
 - **E1. ✔** `dalheimdall/develop/parity.md` escrito (perfil R, derivando do backbone), com os
@@ -257,22 +263,23 @@ dos dois lados, perguntando ao Eduardo antes de editar o R".
   Falta: janela-grande (psi/cosine/eikmeans/mmqt, greedyks/qts, llr2), torch (aedd/studd),
   adaptação, e um `mapeamento.md` do dalheimdall.
 
-### Fase F — transversal (esforço baixo, fecha a uniformização)
-- **F1.** Opcional: util compartilhado (copiado, não dependência) `load_ref(fam)` /
-  `assert_matrix_close`, idêntico nos cinco, para reduzir divergência futura.
-- **F2.** Checklist de release: toda nova família nasce já com gerador + `_ref.json` + guarda
-  (o "ritual de paridade committada" do pytspredit, generalizado aos cinco).
+### Fase F — transversal (esforço baixo, fecha a uniformização) — **FEITA**
+- **F1. ✔** Idioma uniforme `_REF` + `_load()` + `pytest.mark.skipif(not _REF.exists(), ...)`
+  adotado nos guards JSON-backed (dispensa arquivo utilitário duplicado entre os cinco repos).
+- **F2. ✔** Checklist permanente de paridade adicionado às convenções de `planejamento.md`: toda
+  nova família nasce já com gerador (`<fam>.R` ou `<fam>_reticulate.R`) + `<fam>_ref.json` +
+  guarda `tests/test_quality_<fam>.py` (o "ritual de paridade committada", generalizado aos cinco).
 
 ---
 
 ## 6. Decisões que dependem do Eduardo
 
-1. **Confirmar o canônico** = JSON-no-repo-Python com dois perfis (R / D). (É o de facto em 4/5;
-   recomendo oficializar.)
+1. ~~**Confirmar o canônico** = JSON-no-repo-Python com dois perfis (R / D).~~ **FEITO** (oficializado em A–D/F).
 2. ~~**Autorizar a migração** dos artefatos de `daltoolbox/develop/parity/` → `pydaltoolbox/
    develop/parity/` e as edições no README do repo R (Fase B4).~~ **FEITO** (autorizado e executado).
-3. **Localização dos `*_reticulate.R`** do dp (Fase C2): padronizar no repo R ou no Python.
-4. **Prioridade do heimdall** (Fase E): maior esforço e maior buraco — antes ou depois do 1.0.0
-   do heimdall?
-5. **Escopo imediato**: fazer tudo, ou começar por A+B+C+D (uniformizar os quatro que já têm
-   paridade, baixo/médio esforço) e agendar E (heimdall) à parte.
+3. ~~**Localização dos `*_reticulate.R`** do dp (Fase C2).~~ **FEITO** (documentada a convenção:
+   JSON no repo Python; gates `daltoolboxdp` no repo R; `events_reticulate.R` no Python por
+   orquestrar contratos do `harbinger`).
+4. **Prioridade do heimdall** (Fase E): único item restante da uniformização — continuar o rollout
+   dos detectores de janela grande (`psi/cosine/eikmeans/mmqt`, `greedyks/qts`, `llr2`), torch
+   (`aedd/studd`), adaptação e `mapeamento.md`.

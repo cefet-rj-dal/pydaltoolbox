@@ -280,13 +280,30 @@ Varredura sistemática de todas as docstrings (Python) + conferência cruzada da
   gráficos = Wickham 2016 + fonte específica do método). `document()` limpo; `load_all` OK.
   Bases/framework/privadas e utilitárias (threshold/cluutils, 0-ref dos dois lados) mantidas.
 
+### Uniformização da paridade R↔Python — Fases A, B, C, D e F fechadas (2026-12-05)
+Fechamento da uniformização do padrão canônico JSON-no-repo-Python (`develop/parity-uniformizacao.md`)
+nos quatro repositórios que já possuíam paridade (`pydaltoolbox`, `pytspredit`, `pydaltoolboxdp`,
+`pyharbinger`):
+- **Fase B (`pydaltoolbox`, B2-full):** `featsel.R`, `patterns_apriori.R` e `transforms.R`
+  passam a gravar diretamente `feature_selection_ref.json`, `patterns_ref.json` e
+  `transforms_ref.json` via `jsonlite::write_json` (executados em R 4.5.0 via `Rscript --vanilla`;
+  valores conferidos). Guards `test_quality_feature_selection/patterns/transforms.py` padronizados
+  com `_load()` + `pytest.mark.skipif(not _REF.exists(), ...)` e caminhos atualizados.
+- **Fase C (`pydaltoolboxdp`):** legenda compartilhada (Perfil D / `bridge-exact`) adicionada ao
+  `parity.md` e convenção de localização dos `*_reticulate.R` documentada no `develop/parity/README.md`.
+- **Fase D (`pyharbinger`):** legenda de veredictos do `parity.md §6` alinhada à legenda
+  compartilhada dos ports DAL.
+- **Fase F (transversal):** idioma uniforme `_REF` + `_load()` + `skipif` consolidado e ritual de
+  paridade committada (F2) incorporado às convenções permanentes de `planejamento.md`.
+- Resta em aberto apenas a **Fase E** no `dalheimdall`.
+
 ## Estado atual (base para o `planejamento.md`)
-- Última release: **pydaltoolbox 1.0.727** (Production/Stable, em `origin/main`); marco `1.0.0`
+- Última release: **pydaltoolbox 1.4.707** (Production/Stable, em `origin/main`); marco `1.0.0`
   alcançado a partir da `1.0.707`. Atualização institucional `CEFET/RJ → UFCIRJ` aplicada.
   daltoolbox sem `GGally`; API de padrões simplificada; exemplos 1:1 (107=107); dataset do R = Diabetes.
-- Cobertura: **todo o daltoolbox portado** (pendências zeradas). **225+ testes verdes** + ruff
+- Cobertura: **todo o daltoolbox portado** (pendências zeradas). **237 testes verdes** + ruff
   limpos; notebooks renderizam. Ciclo de paridade R↔Python concluído (6 famílias; bugs achados e
-  corrigidos: RegDtree, cla_glm, kmeans nstart, dbscan eps/curvatura).
-- Em aberto: **uniformização da paridade** entre repositórios (ver `parity-uniformizacao.md`).
-- Extras opcionais: `[patterns]` (mlxtend), `[xgboost]`, `[viz]` (matplotlib). Núcleo:
+  corrigidos: RegDtree, cla_glm, kmeans nstart, dbscan eps/curvatura, dt_pca ddof=1).
+- Em aberto: **Fase E** da uniformização da paridade no `dalheimdall` (ver `parity-uniformizacao.md`).
+- Extras opcionais: `[patterns]` (mlxtend), `[xgboost]`/`[viz]` (matplotlib). Núcleo:
   numpy/pandas/scikit-learn.

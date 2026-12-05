@@ -1,12 +1,9 @@
 {
-  "_source": "daltoolbox/develop/parity/transforms_samesplit.R",
+  "_source": "pydaltoolbox/develop/parity/transforms.R",
   "_note": "R-verified values for deterministic transforms on iris. The full output-matrix comparison (max_abs_diff <= 1e-9) lives in transforms_compare.py over out_r_*/out_py_* CSVs; this reference holds the point values the guard asserts directly. min-max/z-score are checked behaviorally in the guard (unit range, sample-SD), not against R values.",
   "dt_pca_abs_first_rows": [
     [2.25714117564812, 0.4784238321249],
     [2.07401301519962, 0.67188268702736]
   ],
-  "categ_mapping_columns": [
-    "sepal_length", "sepal_width", "petal_length", "petal_width",
-    "Species_setosa", "Species_versicolor", "Species_virginica"
-  ]
+  "categ_mapping_columns": ["sepal_length", "sepal_width", "petal_length", "petal_width", "Species_setosa", "Species_versicolor", "Species_virginica"]
 }

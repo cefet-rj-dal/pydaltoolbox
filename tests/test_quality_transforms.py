@@ -1,6 +1,6 @@
 """Quality / R-parity guards for deterministic transforms (step 0.23.x).
 
-Paired against R on the identical input (see ``daltoolbox/develop/parity/transforms*``);
+Paired against R on the identical input (see ``develop/parity/transforms.{py,R}``);
 transforms are deterministic, so the transformed OUTPUT MATRIX must match R up to float
 noise. All eight checked transforms match exactly; two gaps were fixed to get there:
 
@@ -23,8 +23,11 @@ import pydaltoolbox as dal
 warnings.filterwarnings("ignore")
 
 _REF = Path(__file__).resolve().parents[1] / "develop" / "parity" / "transforms_ref.json"
-with open(_REF, encoding="utf-8") as _fh:
-    _R = json.load(_fh)
+
+
+def _load():
+    with open(_REF, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def _iris():
@@ -42,14 +45,16 @@ def test_zscore_uses_sample_sd():
     assert np.allclose(out.std(ddof=1), 1.0, atol=1e-9)  # sample SD, as in R
 
 
+@pytest.mark.skipif(not _REF.exists(), reason="run develop/parity/transforms.R")
 def test_categ_mapping_keeps_columns_and_names():
     iris = _iris()
     out = dal.CategMapping("Species").fit(iris).transform(iris)
-    assert list(out.columns) == _R["categ_mapping_columns"]
+    assert list(out.columns) == _load()["categ_mapping_columns"]
     dummies = out[["Species_setosa", "Species_versicolor", "Species_virginica"]]
     assert (dummies.sum(axis=1) == 1).all()  # exactly one level per row
 
 
+@pytest.mark.skipif(not _REF.exists(), reason="run develop/parity/transforms.R")
 def test_dt_pca_matches_prcomp_scaling():
     iris = _iris()
     pca = dal.DtPca("Species", components=2).fit(iris)
@@ -59,5 +64,5 @@ def test_dt_pca_matches_prcomp_scaling():
     # scores match R prcomp up to sign/float noise (R-verified first two rows)
     out = pca.transform(iris)
     got = out[["PC1", "PC2"]].abs().to_numpy()
-    r_first_rows = np.array(_R["dt_pca_abs_first_rows"])
+    r_first_rows = np.array(_load()["dt_pca_abs_first_rows"])
     assert got[:2] == pytest.approx(r_first_rows, abs=1e-9)

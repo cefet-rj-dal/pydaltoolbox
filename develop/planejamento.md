@@ -5,21 +5,20 @@ de classes R↔Python em `mapeamento.md`; a metodologia de paridade em `parity.m
 de uniformização em `parity-uniformizacao.md`. Ao concluir um passo, mover o relato para
 `historico.md` e atualizar este arquivo.
 
-**Estado de partida:** `pydaltoolbox` **1.0.727** (Production/Stable, em `origin/main`). O marco
+**Estado de partida:** `pydaltoolbox` **1.4.707** (Production/Stable, em `origin/main`). O marco
 `1.0.0` (estabilização/freeze da API pública) foi alcançado e publicado a partir da `1.0.707`;
 todo o daltoolbox portado com exemplos 1:1 R↔Python (107=107), 225+ testes verdes e `ruff` limpo.
 Atualização institucional `CEFET/RJ → UFCIRJ` aplicada. Ver `historico.md`.
 
 ## Pendente — uniformização da paridade R↔Python
 
-O trabalho em aberto é fechar a uniformização da paridade entre os repositórios, conforme o plano
-em `parity-uniformizacao.md`:
+As **Fases A, B, C, D e F** da uniformização (`parity-uniformizacao.md`) foram concluídas nos
+quatro repositórios (`pydaltoolbox`, `pytspredit`, `pydaltoolboxdp`, `pyharbinger`). O único item
+em aberto é:
 
-- **Fase B** — `pydaltoolbox`: concluir a migração das referências de paridade para JSON
-  auto-contido no próprio repo (quase completa).
-- **Fases C/D** — `pydaltoolboxdp` e `pyharbinger`: alinhamento fino do padrão canônico.
-- **Fase E** — `dalheimdall`: criar a paridade R↔Python do zero (maior esforço, maior buraco; iniciada).
-- **Fase F** — passo transversal que fecha a uniformização.
+- **Fase E** — `dalheimdall`: concluir o rollout de paridade R↔Python (detectores de janela grande
+  `psi/cosine/eikmeans/mmqt`, `greedyks/qts`, `llr2`; torch `aedd/studd`; adaptação; e
+  `mapeamento.md`). Ver `dalheimdall/develop/parity.md §6`.
 
 (Os passos de exemplos/doc são dev-only — sem release PyPI, pois não mudam o código do pacote.
 Mudanças de código continuam exigindo bump de versão nos dois arquivos e release, com autorização.)
@@ -47,6 +46,10 @@ Continuar o ciclo de qualidade (mais paridade, exemplos e ajustes que o Eduardo 
   intermitentes → reexecutar/isolar. `devtools::document()` regenera NAMESPACE/man.
 - **Gráficos:** retorno `matplotlib.axes.Axes`; paleta CVD-safe de `viz/_helpers` quando
   `colors=None`; exports lazy PEP 562.
+- **Ritual de paridade committada (Fase F2):** toda nova família em qualquer dos cinco ports
+  nasce já com gerador em `develop/parity/` (`<fam>.R` no Perfil R ou `<fam>_reticulate.R` no
+  Perfil D), referência committada `<fam>_ref.json` e guarda R-free
+  `tests/test_quality_<fam>.py` com `skipif(not _REF.exists(), ...)`.
 - **Extensões de curso:** o que depende de lib externa sem correspondência limpa (ex.: GGally)
   vai para `C:\Git\eogasawara\datamining` (`codes/`, R + Python), carregado por `source`/`exec`
   da URL publicada no GitHub.

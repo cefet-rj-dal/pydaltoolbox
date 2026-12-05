@@ -262,7 +262,7 @@ the sub-percent drift that transformation bugs produce. Prefer the matrix compar
    by name, and reports the **maximum absolute numeric difference** plus exact-match for
    non-numeric columns. Pass = `max_abs_diff ≤ 1e-9` and non-numeric columns identical.
 
-(Scripts: `transforms.py`, `transforms_samesplit.R`, `transforms_compare.py`.)
+(Scripts: `transforms.py`, `transforms.R`, `transforms_compare.py`.)
 
 ### 9.3 Transformation-specific pitfalls (each one bit us or could have)
 - **Arbitrary component sign (PCA).** Eigenvector signs are not identified; a whole
