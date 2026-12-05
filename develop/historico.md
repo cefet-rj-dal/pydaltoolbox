@@ -4,7 +4,7 @@ Relato cronológico do trabalho concluído. Os próximos passos estão em
 `planejamento.md`; a correspondência de classes em `mapeamento.md`. Ao concluir uma
 atividade, registramos aqui.
 
-Projeto: port Python do pacote R **daltoolbox** (CEFET/RJ, lab DAL), preservando a
+Projeto: port Python do pacote R **daltoolbox** (UFCIRJ, lab DAL), preservando a
 **Experiment Line** (API uniforme `fit`/`action`/`evaluate`/`set_params`). Princípios:
 embrulhar scikit-learn/numpy/pandas/scipy com adaptadores finos e **fiéis ao default do R**
 (quality-faithful); back-implementar nativamente só o que é nicho/atípico, sempre com
