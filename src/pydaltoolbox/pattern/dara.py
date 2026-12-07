@@ -108,7 +108,7 @@ def dara(
 
     Porting
     -------
-    Canonical implementation; the R ``pat_dara.R`` is a backport of this.
+    Mirrors ``pat_dara.R``. Fidelity: exact.
     """
     data = adjust_dataframe(data)
     if rhs_attr is None or rhs_attr not in data.columns:

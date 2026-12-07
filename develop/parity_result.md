@@ -76,3 +76,19 @@ parity guards pass.
   `github/stars`, `License`), zero hardcoded versions, `[project.urls]` complete.
 - **Contract guard:** `tests/test_quality_contract.py` to be replicated from `dalheimdall`
   (optional hardening).
+
+---
+
+## 4. Verification Log — 2026-12-07 (Full 3-Layer Run)
+
+- **Layer 1 (Design/API):** `120/120` exports in `daltoolbox/NAMESPACE` mapped to `pydaltoolbox`
+  (`111` unique symbols in `__all__`, 0 missing attributes; 24 non-identical names are S3 generics
+  → methods, `minmax`/`zscore`/`adjust_data.frame`/`cluutils`/`patutils`, and pattern filters).
+- **Layer 2 (Behavioral):** `transforms.py` + `transforms.R` + `transforms_compare.py` → **8/8**
+  transforms exact (`max_abs_diff ≤ 7.11e-15`, `nonnumeric_match=True`); `featsel.R` and
+  `patterns_apriori.R` regenerated `*_ref.json` with **0 diff**; `pytest tests/test_quality_*.py`
+  → **19/19 passed**.
+- **Layer 3 (Documentation, Credit & Examples):** `0` forbidden phrases in Python `src/` and R
+  `R/`; `88/88` `Mirrors *.R` docstring pointers valid; `0` public classes missing `Porting:`;
+  `0` hardcoded versions in Python/R READMEs with dynamic download badges verified; `104 = 104`
+  notebooks (1:1 parity, `0` `.docx`); `ruff check src tests` clean.

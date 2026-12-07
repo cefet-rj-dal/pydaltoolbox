@@ -124,8 +124,7 @@ class BalOversampling(DalTransform):
       are harder to learn (higher fraction of other-class neighbours), adapting the density.
 
     Porting:
-        Canonical implementation; the R ``trans_sample_oversampling.R`` is a backport of
-        this. Fidelity: adapted.
+        Mirrors ``trans_sample_oversampling.R``. Fidelity: adapted.
         - Innovation (++): adds Borderline-SMOTE and ADASYN (boundary-focused synthesis)
           and proper SMOTE-NC categorical handling (majority vote among neighbours instead
           of a two-point coin flip), evolving the earlier plain-SMOTE-only version. On a

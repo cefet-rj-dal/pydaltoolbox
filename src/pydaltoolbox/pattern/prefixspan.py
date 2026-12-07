@@ -91,8 +91,7 @@ class PatPrefixSpan(PatternMiner):
     using ``support_strategy``.
 
     Porting:
-        Canonical implementation (PrefixSpan, Pei et al., 2001); the R
-        ``pat_prefix_span.R`` is a backport of this. Fidelity: adapted.
+        Mirrors ``pat_prefix_span.R`` (PrefixSpan, Pei et al., 2001). Fidelity: exact.
         - The itemset pseudo-projection tracks, per sequence, the set of elements the
           prefix's last element can map to; a naive first-occurrence projection would
           undercount itemset patterns.

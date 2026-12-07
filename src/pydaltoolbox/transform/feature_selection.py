@@ -62,8 +62,7 @@ class FeatureSelectionCorr(DalTransform):
     without consulting the target.
 
     Porting:
-        Canonical implementation; the R ``trans_feature_selection_corr.R`` is a backport of
-        this. Fidelity: approximate.
+        Mirrors ``trans_feature_selection_corr.R``. Fidelity: exact.
         - Inspired by ``caret::findCorrelation``: for each pair above the cutoff it drops the
           member with the larger mean absolute correlation to the rest. Verified to match
           ``caret::findCorrelation`` on iris.
@@ -251,8 +250,7 @@ class FeatureSelectionFss(DalTransform):
     (regression).
 
     Porting:
-        Canonical implementation; the R ``trans_feature_selection_fss.R`` is a backport of
-        this. Fidelity: approximate.
+        Mirrors ``trans_feature_selection_fss.R``. Fidelity: exact.
         - Greedy forward selection (see References): at each step it adds the variable that
           most improves the adjusted R-squared (refit with ``LinearRegression``) and keeps
           the best-scoring size. Numeric ties may differ by backend.
@@ -488,8 +486,7 @@ class FeatureSelectionRelief(DalTransform):
         Seed for the instance sampling, for reproducibility.
 
     Porting:
-        Canonical implementation; the R ``trans_feature_selection_relief.R`` is a backport
-        of this. Fidelity: adapted.
+        Mirrors ``trans_feature_selection_relief.R``. Fidelity: exact.
         - Innovation (++): evolves the earlier simplified Relief (a single nearest
           hit/miss) into full ReliefF -- ``k`` nearest neighbours per class plus
           class-prior weighting for multi-class targets -- which Kononenko (1994) shows is

@@ -144,8 +144,7 @@ class RuleFilterDara(RuleFilter):
     can be matched against the reference ``data`` columns.
 
     Porting:
-        Canonical implementation; the R ``pat_rule_filter.R`` (``pat_rule_filter_dara``) is
-        a backport of this. Fidelity: adapted.
+        Mirrors ``pat_rule_filter.R`` (``pat_rule_filter_dara``). Fidelity: adapted.
         - Operates on a rules DataFrame instead of an ``arules`` rules object.
 
     References:

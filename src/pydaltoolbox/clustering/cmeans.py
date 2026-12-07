@@ -47,8 +47,7 @@ class ClusterCmeans(Clusterer):
     after fit.
 
     Porting:
-        Canonical implementation; the R ``clu_cmeans.R`` is a backport of this. Fidelity:
-        adapted.
+        Mirrors ``clu_cmeans.R``. Fidelity: adapted.
         - Innovation (++): optional robust initialization via ``nstart`` restarts, keeping
           the run with the lowest within-cluster fuzzy error, reducing the sensitivity of
           fuzzy c-means to its random start. Measured on 8 overlapping blobs: single-start

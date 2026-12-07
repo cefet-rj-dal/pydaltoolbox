@@ -106,8 +106,7 @@ class ClusterPam(Clusterer):
     entropy, purity and the adjusted Rand index.
 
     Porting:
-        Canonical implementation; the R ``clu_pam.R`` is a backport of this. Fidelity:
-        adapted.
+        Mirrors ``clu_pam.R``. Fidelity: adapted.
         - Inspired by the classic PAM and evolved with the FastPAM1 swap (see References).
         - Innovation (++): the FastPAM1 swap reaches the same local optimum as classic PAM
           (identical medoids) while being asymptotically cheaper -- O(n^2 k) vs O(n^2 k^2)
