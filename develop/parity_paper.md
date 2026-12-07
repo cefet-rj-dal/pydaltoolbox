@@ -1,9 +1,10 @@
 # Behavioral Parity Verification for Cross-Language Reimplementations of Data-Science Toolkits
 
-*Draft foundation for a scientific article. Builds on the operational methodology recorded in
-[`parity.md`](parity.md) and the cross-port engineering standard in
-[`parity-uniformizacao.md`](parity-uniformizacao.md). Case studies are drawn from the DAL
-toolkits — `daltoolbox`/`pydaltoolbox`, `tspredit`/`pytspredit`, `harbinger`/`pyharbinger`,
+*Draft foundation for a scientific article. Builds on the single canonical parity authority
+recorded in [`parity.md`](parity.md) (§11 consolidates the cross-port standard across all five
+Python ports) and its companion [`documentation_authority.md`](documentation_authority.md)
+(documentation, citation, and contract hygiene). Case studies are drawn from the DAL toolkits —
+`daltoolbox`/`pydaltoolbox`, `tspredit`/`pytspredit`, `harbinger`/`pyharbinger`,
 `daltoolboxdp`/`pydaltoolboxdp`, and `heimdall`/`dalheimdall` — and every result is reproducible
 from each repository's `develop/parity/`.*
 
@@ -15,10 +16,12 @@ Reimplementing a scientific software package in another language (here, porting 
 Python) raises a sharp instance of the **test-oracle problem**: how do we know the port computes
 *the same thing* as the original, when stochasticity, differing library defaults, distinct
 numerical backends, and divergent output conventions make two *correct* programs legitimately
-disagree? We formalize **behavioral parity** as an operational contract, cast its verification as
-**differential testing against the reference implementation**, and contribute a reproducible
-engineering ritual — a *frozen input*, a *decision-level invariant*, a *disagreement taxonomy*,
-and a *committed guard* — that turns each verified comparison into a permanent regression test.
+disagree? We formalize **parity** as a **two-layer** operational contract — **design/API parity**
+(1:1 public API surface mapping, naming conventions, and ownership boundaries) paired with
+**behavioral parity** (differential testing against the reference implementation) — and contribute
+a reproducible engineering ritual (*frozen input*, *decision-level invariant*, *disagreement
+taxonomy*, and *committed guard*) that turns each verified comparison into a permanent regression
+test.
 We distinguish two relationship profiles — **reimplementation** (independent code) and
 **delegation** (a bridge to the same engine) — and show the second admits a far stricter,
 bit-exact bar. Applying the method across five toolkit pairs uncovered genuine defects on **both
@@ -162,8 +165,29 @@ under `develop/parity/`:
 3. a **guard** `tests/test_quality_<family>.py` that loads the reference and asserts the
    decision-level invariant at a mechanism-tied tolerance.
 
-This makes the comparison *reproducible* (anyone can regenerate the reference), *fast and portable*
-(the committed JSON means CI needs no R), and *permanent* (the guard is an ordinary unit test).
+This makes the comparison *reproducible* (anyone can regenerate the reference directly from the R
+generator via `jsonlite::write_json`), *fast and portable* (the committed JSON means CI needs no
+R), and *permanent* (every JSON-backed guard follows the uniform `_REF` + `_load()` +
+`pytest.mark.skipif(not _REF.exists(), ...)` idiom).
+
+### Separation of concerns, two-layer parity, and single-authority governance
+
+Within each repository's single `develop/parity.md`, we treat parity as **two tightly coupled
+layers**: (1) **design/API parity** — the 1:1 public symbol mapping (`snake_case` S3 constructors
+→ `PascalCase` classes, S3 generics → instance methods), porting category (wrapper, native
+mirror, canonical `++` back-implementation, new interface), and cross-package ownership
+boundaries (eliminating separate `mapeamento.md` files that risk drifting out of sync); and
+(2) **behavioral parity** — the frozen-input differential verification and committed guard matrix.
+
+Across the five repositories we further separate **numeric parity**
+(`tests/test_quality_<family>.py`) from **documentation and contract hygiene**
+(`tests/test_quality_contract.py`, governed by `documentation_authority.md`), which checks
+`__all__` completeness, zero prohibited phrasing in docstrings, mandatory
+`Parameters:`/`References:`/`Porting:` sections, dynamic README badges (no hardcoded version
+strings), and 1:1 rendered example citations. Equally important is **single-authority governance**:
+the methodological backbone and cross-port engineering standard live in one canonical `parity.md`
+(with sibling R repositories explicitly referencing the Python-side parity and documentation
+authorities), preventing multi-document drift.
 
 ### Two relationship profiles
 
@@ -226,23 +250,32 @@ flowchart LR
 The method is applied uniformly across five toolkit pairs; `parity.md` in each repository holds
 the authoritative per-family matrix. Representative findings:
 
-- **`daltoolbox` → `pydaltoolbox` (Profile R).** Six families verified. **Seven fixes**, three of
-  them on the **reference**: a GLM prediction *inversion* (`cla_glm`, latent for years because the
-  example happened to order classes favorably), a weak `kmeans` `nstart` default, and a one-hot
+- **`daltoolbox` → `pydaltoolbox` (Profile R).** Six families verified (`19/19` parity guards
+  green), with `featsel.R`, `patterns_apriori.R`, and `transforms.R` emitting their committed
+  `*_ref.json` directly via `jsonlite::write_json`. **Seven fixes**, three of them on the
+  **reference**: a GLM prediction *inversion* (`cla_glm`, latent for years because the example
+  happened to order classes favorably), a weak `kmeans` `nstart` default, and a one-hot
   output-set convention; plus port-side fixes (decision-tree pre-pruning via `mindev`, a DBSCAN
   k-distance off-by-one and its curvature detector, and a PCA sample-vs-population SD).
-- **`tspredit` → `pytspredit` (Profile R).** A silent transform bug in the R `ts_norm_none`
-  x-path — invisible downstream because it only shifted every score — was found by writing the
-  reference, and fixed in R; a `ts_arimax` `xreg` scoping regression was likewise surfaced by the
-  act of generating a reference. An algorithmic improvement (`ARIMA++`, CV-order selection) is held
-  to a **`++` gate**: it must beat the baseline on real data, and the horizon-matched-CV finding is
-  its evidence.
-- **`harbinger` → `pyharbinger` (Profile R).** Event-detection families (anomalies, change points,
-  motifs) committed as JSON-referenced guards.
-- **`daltoolboxdp` → `pydaltoolboxdp` (Profile D).** Deep-learning families verified **bit-for-bit
-  / `1e-7`** through the three-gate protocol (legacy backend → new class; Python-direct →
-  R-via-`reticulate`; scientific invariant), the strictest bar in the project — precisely because
-  delegation *must* reproduce identically.
+- **`tspredit` → `pytspredit` (Profile R).** Nine families committed as JSON-backed guards. A
+  silent transform bug in the R `ts_norm_none` x-path — invisible downstream because it only
+  shifted every score — was found by writing the reference, and fixed in R; a `ts_arimax` `xreg`
+  scoping regression was likewise surfaced by the act of generating a reference. An algorithmic
+  improvement (`ARIMA++`, CV-order selection) is held to a **`++` gate**: it must beat the
+  baseline on real data, and the horizon-matched-CV finding is its evidence.
+- **`harbinger` → `pyharbinger` (Profile R).** Seven event-detection families (anomalies, change
+  points, motifs/discords, clustering, online streaming, datasets; 63+ parity guards) committed as
+  JSON-referenced guards, including a latent right-closed-bin histogram fix and native `++`
+  rereadings (strucchange++, forecast++, ocp++, Matrix Profile Keogh++, GARCH++, DTW+DBA,
+  AMOC/BinSeg/PELT) validated against the SoftED-F1 `++` gate (eliminating 9/9 external algorithm
+  dependencies in R).
+- **`daltoolboxdp` → `pydaltoolboxdp` (Profile D).** Ten deep-learning families (including seven
+  post-1.0.0 architectures: GRU, TCN, N-BEATS, PatchTST, Tabular ResNet, FT-Transformer, TranAD)
+  verified **bit-for-bit / `1e-7`** (`bridge-exact`) through the three-gate protocol (legacy
+  backend → new class; Python-direct → R-via-`reticulate`; scientific invariant), the strictest
+  bar in the project — precisely because delegation *must* reproduce identically. JSON references
+  live in the Python repo while `daltoolboxdp` bridge gates live in the R repo (`events_reticulate.R`
+  lives in Python as it orchestrates `harbinger` R contracts).
 - **`heimdall` → `dalheimdall` (Profile R).** The port initially had **no** R-parity harness, only
   mathematical checks against SciPy. Building the ritual committed thirteen detectors as exact or
   characterized guards (error-based DDM/EDDM/HDDM/ECDD/CUSUM; ADWIN; PageHinkley; KL-distance; the
@@ -292,6 +325,11 @@ testing is therefore bidirectional quality assurance, not merely port validation
    independent reimplementation.
 6. **Commit the ritual.** A verified comparison that is not committed rots; the generator + frozen
    input + committed reference + guard make parity a durable, reproducible artifact.
+7. **Keep one canonical authority and separate contract hygiene.** Splitting operational rules
+   across overlapping documents invites drift; consolidating methodology and cross-port standards
+   into one `parity.md` and isolating docstring/citation/export checks into
+   `test_quality_contract.py` (backed by `documentation_authority.md`) keeps both numeric parity
+   and documentation quality enforceable in CI.
 
 ---
 

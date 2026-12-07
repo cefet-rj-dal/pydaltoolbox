@@ -1,7 +1,9 @@
-# pydaltoolbox
+# <img src='https://raw.githubusercontent.com/cefet-rj-dal/daltoolbox/master/inst/logo.png' alt='DAL Toolbox logo' align='centre' height='150' width='139'/> pydaltoolbox
 
 [![PyPI version](https://img.shields.io/pypi/v/pydaltoolbox.svg)](https://pypi.org/project/pydaltoolbox/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/pydaltoolbox)](https://pypi.org/project/pydaltoolbox/)
 [![Python versions](https://img.shields.io/pypi/pyversions/pydaltoolbox.svg)](https://pypi.org/project/pydaltoolbox/)
+[![GitHub Stars](https://img.shields.io/github/stars/cefet-rj-dal/pydaltoolbox?logo=Github)](https://github.com/cefet-rj-dal/pydaltoolbox)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/cefet-rj-dal/pydaltoolbox/blob/main/LICENSE)
 
 Python port of the R [DAL Toolbox](https://github.com/cefet-rj-dal/daltoolbox) —

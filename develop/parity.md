@@ -1,9 +1,10 @@
 # Parity Verification for Data-Science/AI Ports: A Reproducible Methodology
 
-*Canonical backbone for the DAL ports. Uniformization standard across the five Python ports:
-[`parity-uniformizacao.md`](parity-uniformizacao.md). This repo uses **Profile R**
-(reimplementation): tolerance tied to the mechanism (exact ≤1e-9 / near-exact / backend /
-stochastic). Legend of verdicts is shared across ports.*
+*Single canonical parity authority and methodological backbone for all five DAL ports
+(`pydaltoolbox`, `pytspredit`, `pydaltoolboxdp`, `pyharbinger`, `dalheimdall`) and their R
+counterparts. See §11 for the cross-port standard (Profiles R and D, artifact layout, and the
+committed-parity ritual). This repo uses **Profile R** (reimplementation): tolerance tied to
+the mechanism (exact ≤1e-9 / near-exact / backend / stochastic).*
 
 > **Purpose.** This document records the method we used to verify that `pydaltoolbox`
 > (a Python port) faithfully reproduces `daltoolbox` (the original R package), and
@@ -292,8 +293,7 @@ column-set/naming alignment (reference). Locked by `tests/test_quality_transform
 
 ## 10. Results of applying this protocol to `daltoolbox` → `pydaltoolbox`
 
-**Shared verdict legend** (uniform across the DAL ports; see
-[`parity-uniformizacao.md`](parity-uniformizacao.md)):
+**Shared verdict legend** (uniform across all DAL ports; see §11):
 **exact** (≤~1e-9, deterministic) · **near-exact** (≤~1e-3, same method/float path) ·
 **backend** (benign-numeric: params match, solver differs) · **stochastic** (benign-RNG:
 algorithm + noise scale faithful, values differ) · **quality** (adaptive/stochastic method →
@@ -323,3 +323,116 @@ plus one convention alignment (one-hot). **Three of the fixes landed on the *ref
 only the port. Every remaining disagreement is explained as benign with evidence. Each result is
 reproducible from the scripts and frozen inputs in [`develop/parity/`](parity/) (migrated here
 from the R repo) and locked by `tests/test_quality_*.py`.
+
+---
+
+## 11. Cross-port standard (two-layer parity, Profiles R & D, and committed-parity ritual)
+
+Parity across the DAL ecosystem is verified in **two complementary layers**, both recorded in
+each repository's single `develop/parity.md`:
+
+1. **Layer 1 — Design & API Parity (R ↔ Python Mapping):** guarantees 1:1 public API surface
+   equivalence (`snake_case` S3 constructors → `PascalCase` classes; S3 generics → instance
+   methods; pure functions → `snake_case`; `data.frame` → `pandas.DataFrame`), records porting
+   categories (wrapper / native mirror / canonical `++` back-implementation / new interface),
+   ownership boundaries across packages, and any intentional example-aggregation mapping.
+   - **Shared API-mapping legend:** `✅` ported · `++` canonical back-implementation · `✨` new
+     interface · `➡️` moved to sibling DAL package · `🎓` course extension · `🗑` removed/redundant.
+2. **Layer 2 — Behavioral Parity (Verification):** proves that mapped pairs compute equivalent
+   decisions on byte-identical frozen inputs, locked by committed JSON references and R-free
+   regression guards (`tests/test_quality_<family>.py`).
+
+All five Python ports follow the same **JSON-in-Python-repo** standard, with **two tolerance
+profiles** determined by the relationship between the R and Python packages:
+
+- **Profile R — reimplementation** (`pydaltoolbox`, `pytspredit`, `pyharbinger`, `dalheimdall`):
+  R and Python are independent implementations → tolerance is tied to the mechanism (`exact`
+  ≤1e-9 / `value-wise` / `selected-set` for deterministic code; `near-exact`, `backend`,
+  `stochastic`, `quality`, or `++` where warranted and evidenced).
+- **Profile D — delegation / bridge** (`pydaltoolboxdp`): R `daltoolboxdp` delegates to
+  `pydaltoolboxdp` through `reticulate` over the same `torch` engine → both sides must match,
+  so the bar is stricter (**`bridge-exact`**: bit-for-bit `0.0` or `≤1e-7`, CPU/float32),
+  enforced by three gates (legacy → new class, Python direct → R/reticulate, scientific
+  invariant).
+
+### Standard artifact layout
+
+```text
+<pyrepo>/
+  develop/
+    parity.md                 # port-specific invariants, case studies, and verdict matrix
+    parity/
+      README.md               # family -> generator -> reference -> guard table
+      <family>.R              # R generator (Profile R) OR
+      <family>_reticulate.R   # reticulate bridge gate (Profile D; daltoolboxdp gates live in R)
+      <family>_ref.json       # committed JSON reference (R-free at test time)
+      <input>.csv             # frozen input(s)
+  tests/
+    test_quality_<family>.py  # loads <family>_ref.json via _REF + _load() + skipif
+    test_quality_contract.py  # docstring/export/example hygiene (separate from numeric parity)
+```
+
+### Uniform rules across the five ports
+
+1. **Co-location in the Python repo:** generators, frozen CSVs, and committed `<family>_ref.json`
+   files live under `<pyrepo>/develop/parity/`. R generators load the sibling R checkout via
+   `devtools::load_all` / `pkgload::load_all`. (Exception in Profile D: `*_reticulate.R` gates
+   for `daltoolboxdp` classes live in `daltoolboxdp/develop/parity/` because they exercise the
+   installed R package; `events_reticulate.R` lives in `pydaltoolboxdp/develop/parity/` because
+   its R contracts live in `harbinger`.)
+2. **R-free runtime guards:** every JSON-backed guard uses `_REF` + `_load()` +
+   `pytest.mark.skipif(not _REF.exists(), reason="run develop/parity/<family>.R")` and asserts
+   tolerances according to its profile (R or D).
+3. **Reference = R:** whenever an R counterpart exists, parity is verified against the fixed R
+   package; `scipy`/brute-force checks are additional mathematical invariants, never a substitute
+   for R↔Python parity.
+4. **Committed-parity ritual:** every new family in any of the five ports lands already paired
+   with its generator, committed `<family>_ref.json`, and R-free guard `tests/test_quality_<family>.py`.
+5. **Cross-port status:**
+
+| Port Python | R package | Profile | Status |
+|---|---|---|---|
+| **pydaltoolbox** | `daltoolbox` | R | Complete (6 families; direct JSON generators `featsel.R`, `patterns_apriori.R`, `transforms.R`) |
+| **pytspredit** | `tspredit` | R | Complete (9 families; minor seed-hardening open in `pytspredit/develop/parity.md §8`) |
+| **pydaltoolboxdp** | `daltoolboxdp` | D | Complete (3 gates, bit-exact / `1e-7`, 10 families) |
+| **pyharbinger** | `harbinger` | R | Complete (7 families, 63+ parity guards) |
+| **dalheimdall** | `heimdall` | R | In progress (13 detectors verified against R; remaining rollout tracked in `dalheimdall/develop/parity.md §6`) |
+
+---
+
+## 12. Design & API Parity — `daltoolbox` ↔ `pydaltoolbox` Mapping
+
+Conventions: R S3 constructors in `snake_case` become `PascalCase` classes in Python; S3 generics
+(`fit`/`action`/`evaluate`/…) become instance methods; `data.frame` → `pandas.DataFrame`.
+Legend: `✅` ported · `➡️` moved to sibling DAL package · `🎓` moved to `datamining` course.
+
+### Core / Experiment Line
+| R (file) | R (symbol) | Python | Status |
+|---|---|---|---|
+| `dal_base.R` | `dal_base`, `set_params` | `DalBase`, `.set_params()` | ✅ |
+| `dal_learner.R` | `dal_learner`, `action` | `DalLearner`, `.action()` | ✅ |
+| `trans_transform.R` | `dal_transform`, `transform`, `inverse_transform` | `DalTransform`, `.transform()`, `.inverse_transform()` | ✅ |
+| `dal_predictor.R` | `predictor`, `fit`, `evaluate`, `predict` | `Predictor`, `.fit()`, `.evaluate()`, `.predict()` | ✅ |
+| `dal_tune.R` | `dal_tune`, `select_hyper` | `DalTune`, `.select_hyper()` | ✅ |
+| `dal_adjust.R` | `adjust_class_label/data.frame/factor/matrix` | `adjust_class_label/dataframe/factor/matrix` | ✅ |
+| `data.R` | datasets (`iris`, `Diabetes`, …) | `datasets.iris/diabetes/boston` | ✅ |
+
+### Sampling, Classification, Regression, Clustering
+| Family | R | Python | Status |
+|---|---|---|---|
+| Sampling | `data_sample`, `sample_random/stratified/simple/groups`, `train_test`, `k_fold`, `train_test_from_folds` | `DataSample`, `SampleRandom/Stratified/Simple/Groups`, `.train_test()`, `.k_fold()`, `train_test_from_folds` | ✅ |
+| Classification | `classification`, `cla_dtree/rpart/knn/nb/majority/rf/bagging/boosting/svm/mlp/glm/multinom/glmnet/xgboost`, `cla_tune` | `Classification`/`SklearnClassification`, `ClaDtree/Rpart/Knn/Nb/Majority/Rf/Bagging/Boosting/Svm/Mlp/Glm/Multinom/Glmnet/Xgboost`, `ClaTune` | ✅ |
+| Regression | `regression`, `reg_lm/dtree/knn/rf/svm/mlp`, `reg_tune` | `Regression`/`SklearnRegression`, `RegLm/Dtree/Knn/Rf/Svm/Mlp`, `RegTune` | ✅ |
+| Clustering | `clusterer`, `cluster_kmeans/dbscan/gmm/hclust/pam/cmeans`, `clu_tune`, `cluutils` | `Clusterer`, `ClusterKmeans/Dbscan/Gmm/Hclust/Pam/Cmeans`, `CluTune`, `clustering.metrics` | ✅ |
+
+### Transformations, Pattern Mining, Autoencoders, Graphics
+| Family | R | Python | Status |
+|---|---|---|---|
+| Transformations | `minmax`, `zscore`, `na_removal`, `imputation_simple/predictive/tree`, `outliers_boxplot/gaussian`, `categ_mapping`, `dt_pca`, `feature_selection_corr/fss/info_gain/lasso/relief/stepwise`, `feature_generation`, `aggregation`, `hierarchy_cut`, `fit_curvature_max/min`, `smoothing*`, `sample_balance`, `bal_oversampling/subsampling` | `MinMax`, `ZScore`, `NaRemoval`, `ImputationSimple/Predictive/Tree`, `OutliersBoxplot/Gaussian`, `CategMapping`, `DtPca`, `FeatureSelectionCorr/Fss/InfoGain/Lasso/Relief/Stepwise`, `FeatureGeneration`, `Aggregation`, `HierarchyCut`, `FitCurvatureMax/Min`, `Smoothing*`, `SampleBalance`, `BalOversampling/Subsampling` | ✅ |
+| Pattern mining | `pattern_miner`, `patutils`, `pat_apriori`, `pat_prefix_span`, `pat_dara`, `pat_rules_tidy`, `pat_rule_filter_*`, `pat_support/confidence_threshold` | `PatternMiner`, `PatUtils`, `PatApriori`, `PatPrefixSpan`, `dara`/`dara_score`, `pat_rules_tidy`, `RuleFilter*`, `SupportThreshold`/`ConfidenceThreshold` | ✅ |
+| Autoencoders (base) | `autoenc_base_e`, `autoenc_base_ed` | `AutoencBaseE`, `AutoencBaseEd` | ✅ |
+| Graphics (`[viz]`) | `grf_hist/density/density_class/boxplot/boxplot_class/bar/groupedbar/stackedbar/lollipop/pieplot/radar/scatter/points/correlation/parallel/pixel/dendrogram` | `plot_hist/density/density_class/boxplot/boxplot_class/bar/groupedbar/stackedbar/lollipop/pieplot/radar/scatter/points/correlation/parallel/pixel/dendrogram` | ✅ |
+| Time-series graphics | `grf_series/ts/ts_pred` | moved to `pytspredit` (`plot_series/ts/ts_pred`) | ➡️ |
+| Pair plots (GGally) | `grf_pair/grf_pair_adv` | moved to `datamining` course (`codes/`) | 🎓 |
+
+All R `daltoolbox` public symbols are ported (zero pending items).

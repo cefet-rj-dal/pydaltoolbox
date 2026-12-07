@@ -1,8 +1,7 @@
 # R ↔ Python parity — `daltoolbox` → `pydaltoolbox`
 
 Reproducible artifacts that verify, family by family, that `pydaltoolbox` reproduces the R
-package `daltoolbox`. Methodology (the canonical backbone) and the verdict matrix: `../parity.md`.
-Uniformization standard across the five Python ports: `../parity-uniformizacao.md`.
+package `daltoolbox`. Methodology, cross-port standard (§11), and verdict matrix: `../parity.md`.
 
 **Profile:** R — *reimplementation* (R and Python are independent implementations; tolerance is
 tied to the mechanism: exact ≤1e-9 / selected-set exact for deterministic code, looser for

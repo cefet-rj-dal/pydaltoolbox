@@ -1,24 +1,24 @@
 # Planejamento — pydaltoolbox (próximos passos)
 
 Somente o que vem a seguir. O que já foi feito está em `historico.md`; a correspondência
-de classes R↔Python em `mapeamento.md`; a metodologia de paridade em `parity.md` e o plano
-de uniformização em `parity-uniformizacao.md`. Ao concluir um passo, mover o relato para
-`historico.md` e atualizar este arquivo.
+de classes R↔Python em `parity.md`; a autoridade de paridade em `parity.md` (incluindo o
+padrão transversal §11); e a autoridade de documentação/auditoria em `documentation_authority.md`.
+Ao concluir um passo, mover o relato para `historico.md` e atualizar este arquivo.
 
-**Estado de partida:** `pydaltoolbox` **1.4.707** (Production/Stable, em `origin/main`). O marco
+**Estado de partida:** `pydaltoolbox` **1.4.737** (Production/Stable, em `origin/main`). O marco
 `1.0.0` (estabilização/freeze da API pública) foi alcançado e publicado a partir da `1.0.707`;
 todo o daltoolbox portado com exemplos 1:1 R↔Python (107=107), 225+ testes verdes e `ruff` limpo.
 Atualização institucional `CEFET/RJ → UFCIRJ` aplicada. Ver `historico.md`.
 
 ## Pendente — uniformização da paridade R↔Python
 
-As **Fases A, B, C, D e F** da uniformização (`parity-uniformizacao.md`) foram concluídas nos
-quatro repositórios (`pydaltoolbox`, `pytspredit`, `pydaltoolboxdp`, `pyharbinger`). O único item
-em aberto é:
+As **Fases A, B, C, D e F** da uniformização de paridade (agora consolidada em `parity.md` §11)
+foram concluídas nos quatro repositórios (`pydaltoolbox`, `pytspredit`, `pydaltoolboxdp`,
+`pyharbinger`). O único item em aberto é:
 
 - **Fase E** — `dalheimdall`: concluir o rollout de paridade R↔Python (detectores de janela grande
   `psi/cosine/eikmeans/mmqt`, `greedyks/qts`, `llr2`; torch `aedd/studd`; adaptação; e
-  `mapeamento.md`). Ver `dalheimdall/develop/parity.md §6`.
+  `parity.md`). Ver `dalheimdall/develop/parity.md §6`.
 
 (Os passos de exemplos/doc são dev-only — sem release PyPI, pois não mudam o código do pacote.
 Mudanças de código continuam exigindo bump de versão nos dois arquivos e release, com autorização.)
@@ -37,6 +37,12 @@ Continuar o ciclo de qualidade (mais paridade, exemplos e ajustes que o Eduardo 
   alfinetadas — a remoção de dependência vai na **mensagem de commit**, não na docstring.
 - **Bug em qualquer lado → corrigir nos dois** (pedir OK antes de editar o R).
 - **Branches:** trabalhar em `main`; sem branches órfãs.
+- **Autoridade de documentação e paridade:** seguir `documentation_authority.md` e `parity.md`
+  (fontes canônicas de todo o ecossistema DAL, inclusive para os pacotes R).
+- **Versionamento conduzido pelo Python (Boeing):** `pydaltoolbox` lidera a sequência Boeing
+  (sempre ao menos uma sequência à frente do R `daltoolbox`, salvo quando já adiante). A cada
+  atualização do R no CRAN, o R sobe para igualar a versão Python vigente; o próximo avanço volta
+  a iniciar no Python.
 - **Deploy:** bump nos **dois** arquivos de versão (`pyproject.toml` **e**
   `src/pydaltoolbox/__init__.py`). `twine upload` e push ao `daltoolbox` (repo CRAN) podem ser
   bloqueados pelo auto-mode → se o Eduardo autorizar na sessão, tentar de novo; senão deixar

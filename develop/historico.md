@@ -307,3 +307,11 @@ nos quatro repositórios que já possuíam paridade (`pydaltoolbox`, `pytspredit
 - Em aberto: **Fase E** da uniformização da paridade no `dalheimdall` (ver `parity-uniformizacao.md`).
 - Extras opcionais: `[patterns]` (mlxtend), `[xgboost]`/`[viz]` (matplotlib). Núcleo:
   numpy/pandas/scikit-learn.
+
+
+## Governança unificada de documentação/paridade e alinhamento Boeing — 1.4.737 (2026-12-06)
+
+- Adotada a autoridade única `develop/documentation_authority.md` e consolidada a paridade em duas camadas (Design/API + Behavioral) no único `develop/parity.md` (removido `mapeamento.md`).
+- Padronizados logo, badges dinâmicos (incluindo `img.shields.io/pypi/dm/pydaltoolbox`) e `[project.urls]` (`Examples`) sem versões fixas no `README.md`.
+- Formalizada a política de versionamento Boeing conduzida pelo Python e alinhada a versão para **1.4.737** (+1 sequência Boeing sobre o R 1.4.727).
+
