@@ -9,10 +9,10 @@ Cole numa conversa limpa para continuar. Brief curto; o detalhe está nos arquiv
   Documentação/Crédito/Exemplos — idêntica nos 5 ports Python).
 - `develop/parity_result.md` — **resultados de execução** deste pacote (mapeamento R↔Python,
   matriz de veredictos e auditoria de documentação/exemplos).
-- `develop/historico.md` — histórico consolidado até a `1.4.737`.
+- `develop/historico.md` — histórico consolidado até a `1.4.747`.
 
 ## Estado
-- Releases Python no ar no PyPI (+1 Boeing sobre o R): `pydaltoolbox 1.4.737`,
+- Releases Python no ar no PyPI (+1 Boeing sobre o R): `pydaltoolbox 1.4.747`,
   `pytspredit 2.0.777`, `pydaltoolboxdp 1.10.727`, `pyharbinger 2.2.787`, `dalheimdall 1.5.737`.
 - Arquitetura de documentação fechada: `develop/parity.md` (norma idêntica nos 5 repos) +
   `develop/parity_result.md` (execução por repo).

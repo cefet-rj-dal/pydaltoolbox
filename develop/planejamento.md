@@ -6,7 +6,7 @@ Python) está em `parity.md`; e os resultados/mapeamento específicos deste paco
 `parity_result.md`. Ao concluir um passo, mover o relato para `historico.md` e atualizar este
 arquivo.
 
-**Estado de partida:** `pydaltoolbox` **1.4.737** (Production/Stable, em `origin/main`). O marco
+**Estado de partida:** `pydaltoolbox` **1.4.747** (Production/Stable, em `origin/main`). O marco
 `1.0.0` (estabilização/freeze da API pública) foi alcançado e publicado a partir da `1.0.707`;
 todo o daltoolbox portado com exemplos 1:1 R↔Python (107=107), 225+ testes verdes e `ruff` limpo.
 Atualização institucional `CEFET/RJ → UFCIRJ` aplicada. Ver `historico.md`.
