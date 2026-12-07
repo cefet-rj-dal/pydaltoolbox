@@ -1,9 +1,10 @@
 # Planejamento — pydaltoolbox (próximos passos)
 
-Somente o que vem a seguir. O que já foi feito está em `historico.md`; a correspondência
-de classes R↔Python em `parity.md`; a autoridade de paridade em `parity.md` (incluindo o
-padrão transversal §11); e a autoridade de documentação/auditoria em `documentation_authority.md`.
-Ao concluir um passo, mover o relato para `historico.md` e atualizar este arquivo.
+Somente o que vem a seguir. O que já foi feito está em `historico.md`; a norma canônica de
+paridade em 3 camadas (Design/API, Comportamental e Documentação/Exemplos — idêntica nos 5 repos
+Python) está em `parity.md`; e os resultados/mapeamento específicos deste pacote estão em
+`parity_result.md`. Ao concluir um passo, mover o relato para `historico.md` e atualizar este
+arquivo.
 
 **Estado de partida:** `pydaltoolbox` **1.4.737** (Production/Stable, em `origin/main`). O marco
 `1.0.0` (estabilização/freeze da API pública) foi alcançado e publicado a partir da `1.0.707`;
@@ -37,7 +38,7 @@ Continuar o ciclo de qualidade (mais paridade, exemplos e ajustes que o Eduardo 
   alfinetadas — a remoção de dependência vai na **mensagem de commit**, não na docstring.
 - **Bug em qualquer lado → corrigir nos dois** (pedir OK antes de editar o R).
 - **Branches:** trabalhar em `main`; sem branches órfãs.
-- **Autoridade de documentação e paridade:** seguir `documentation_authority.md` e `parity.md`
+- **Autoridade de documentação e paridade:** seguir `parity.md` (§4) e `parity.md`
   (fontes canônicas de todo o ecossistema DAL, inclusive para os pacotes R).
 - **Versionamento conduzido pelo Python (Boeing):** `pydaltoolbox` lidera a sequência Boeing
   (sempre ao menos uma sequência à frente do R `daltoolbox`, salvo quando já adiante). A cada

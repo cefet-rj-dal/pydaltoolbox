@@ -1,10 +1,9 @@
 # Behavioral Parity Verification for Cross-Language Reimplementations of Data-Science Toolkits
 
-*Draft foundation for a scientific article. Builds on the single canonical parity authority
-recorded in [`parity.md`](parity.md) (§11 consolidates the cross-port standard across all five
-Python ports) and its companion [`documentation_authority.md`](documentation_authority.md)
-(documentation, citation, and contract hygiene). Case studies are drawn from the DAL toolkits —
-`daltoolbox`/`pydaltoolbox`, `tspredit`/`pytspredit`, `harbinger`/`pyharbinger`,
+*Draft foundation for a scientific article. Builds on the single canonical three-layer parity
+standard recorded in [`parity.md`](parity.md) (identical across all five Python ports) and each
+repository's execution record [`parity_result.md`](parity_result.md). Case studies are drawn from
+the DAL toolkits — `daltoolbox`/`pydaltoolbox`, `tspredit`/`pytspredit`, `harbinger`/`pyharbinger`,
 `daltoolboxdp`/`pydaltoolboxdp`, and `heimdall`/`dalheimdall` — and every result is reproducible
 from each repository's `develop/parity/`.*
 
@@ -16,12 +15,13 @@ Reimplementing a scientific software package in another language (here, porting 
 Python) raises a sharp instance of the **test-oracle problem**: how do we know the port computes
 *the same thing* as the original, when stochasticity, differing library defaults, distinct
 numerical backends, and divergent output conventions make two *correct* programs legitimately
-disagree? We formalize **parity** as a **two-layer** operational contract — **design/API parity**
-(1:1 public API surface mapping, naming conventions, and ownership boundaries) paired with
-**behavioral parity** (differential testing against the reference implementation) — and contribute
-a reproducible engineering ritual (*frozen input*, *decision-level invariant*, *disagreement
-taxonomy*, and *committed guard*) that turns each verified comparison into a permanent regression
-test.
+disagree? We formalize **parity** as a **three-layer** operational contract — **design/API parity**
+(1:1 public API surface mapping, naming conventions, and ownership boundaries), **behavioral
+parity** (differential testing against the reference implementation), and **documentation, credit,
+and examples parity** (matched scientific citations/DOIs, zero prohibited phrasing, 1:1 executable
+examples, and dynamic README badges) — and contribute a reproducible engineering ritual (*frozen
+input*, *decision-level invariant*, *disagreement taxonomy*, and *committed guard*) that turns
+each verified comparison into a permanent regression test.
 We distinguish two relationship profiles — **reimplementation** (independent code) and
 **delegation** (a bridge to the same engine) — and show the second admits a far stricter,
 bit-exact bar. Applying the method across five toolkit pairs uncovered genuine defects on **both
@@ -170,24 +170,26 @@ generator via `jsonlite::write_json`), *fast and portable* (the committed JSON m
 R), and *permanent* (every JSON-backed guard follows the uniform `_REF` + `_load()` +
 `pytest.mark.skipif(not _REF.exists(), ...)` idiom).
 
-### Separation of concerns, two-layer parity, and single-authority governance
+### Three-layer parity and Norm vs. Execution separation
 
-Within each repository's single `develop/parity.md`, we treat parity as **two tightly coupled
-layers**: (1) **design/API parity** — the 1:1 public symbol mapping (`snake_case` S3 constructors
-→ `PascalCase` classes, S3 generics → instance methods), porting category (wrapper, native
-mirror, canonical `++` back-implementation, new interface), and cross-package ownership
-boundaries (eliminating separate `mapeamento.md` files that risk drifting out of sync); and
-(2) **behavioral parity** — the frozen-input differential verification and committed guard matrix.
+Across all five repositories we separate the **normative standard** (`develop/parity.md`, kept
+byte-for-byte identical across all five Python ports and referenced by all five R repositories)
+from the **per-package execution record** (`develop/parity_result.md`). The standard covers
+**three tightly coupled layers**:
 
-Across the five repositories we further separate **numeric parity**
-(`tests/test_quality_<family>.py`) from **documentation and contract hygiene**
-(`tests/test_quality_contract.py`, governed by `documentation_authority.md`), which checks
-`__all__` completeness, zero prohibited phrasing in docstrings, mandatory
-`Parameters:`/`References:`/`Porting:` sections, dynamic README badges (no hardcoded version
-strings), and 1:1 rendered example citations. Equally important is **single-authority governance**:
-the methodological backbone and cross-port engineering standard live in one canonical `parity.md`
-(with sibling R repositories explicitly referencing the Python-side parity and documentation
-authorities), preventing multi-document drift.
+1. **Design/API parity** — the 1:1 public symbol mapping (`snake_case` S3 constructors →
+   `PascalCase` classes, S3 generics → instance methods), porting category (wrapper, native
+   mirror, canonical `++` back-implementation, new interface), and cross-package ownership
+   boundaries.
+2. **Behavioral parity** — the frozen-input differential verification, disagreement taxonomy,
+   and committed R-free numeric guards (`tests/test_quality_<family>.py`).
+3. **Documentation, credit, and examples parity** — enforced by a separate contract guard
+   (`tests/test_quality_contract.py`), verifying `__all__` completeness, zero prohibited phrasing
+   in docstrings, mandatory `Parameters:`/`References:`/`Porting:` sections, dynamic README badges
+   (no hardcoded version strings), and 1:1 rendered example citations.
+
+Separating **norm** (`parity.md`) from **execution** (`parity_result.md`) prevents multi-document
+drift while keeping every package's evidence auditable in a single file.
 
 ### Two relationship profiles
 
@@ -325,11 +327,11 @@ testing is therefore bidirectional quality assurance, not merely port validation
    independent reimplementation.
 6. **Commit the ritual.** A verified comparison that is not committed rots; the generator + frozen
    input + committed reference + guard make parity a durable, reproducible artifact.
-7. **Keep one canonical authority and separate contract hygiene.** Splitting operational rules
-   across overlapping documents invites drift; consolidating methodology and cross-port standards
-   into one `parity.md` and isolating docstring/citation/export checks into
-   `test_quality_contract.py` (backed by `documentation_authority.md`) keeps both numeric parity
-   and documentation quality enforceable in CI.
+7. **Separate norm from execution across all three parity layers.** Keeping one identical
+   three-layer normative standard (`parity.md`) across all ports while recording package-specific
+   evidence in `parity_result.md` — and isolating docstring/citation/export checks into
+   `test_quality_contract.py` — eliminates multi-document drift and keeps design, behavior, and
+   documentation enforceable in CI.
 
 ---
 
