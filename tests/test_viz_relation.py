@@ -36,7 +36,7 @@ def test_plot_scatter_categorical(iris):
     assert isinstance(ax, Axes)
     assert len(ax.collections) == 3  # one scatter per class
     assert ax.get_legend() is not None
-    matplotlib.pyplot.close()
+    matplotlib.pyplot.close("all")
 
 
 def test_plot_scatter_numeric_group(iris):
@@ -45,7 +45,7 @@ def test_plot_scatter_numeric_group(iris):
     ax = dal.plot_scatter(long)
     assert isinstance(ax, Axes)
     assert len(ax.collections) == 1  # single mappable scatter + colorbar
-    matplotlib.pyplot.close()
+    matplotlib.pyplot.close("all")
 
 
 def test_plot_points(iris):
@@ -54,7 +54,7 @@ def test_plot_points(iris):
     ax = dal.plot_points(frame, colors=["red", "green"])
     assert isinstance(ax, Axes)
     assert len(ax.collections) == 2
-    matplotlib.pyplot.close()
+    matplotlib.pyplot.close("all")
 
 
 def test_plot_correlation(iris):
@@ -63,7 +63,7 @@ def test_plot_correlation(iris):
     assert ax.images  # imshow present
     # 4x4 matrix -> 16 annotations with full triangle + diagonal
     assert len(ax.texts) == 16
-    matplotlib.pyplot.close()
+    matplotlib.pyplot.close("all")
 
 
 def test_plot_correlation_upper_hclust(iris):
@@ -72,7 +72,7 @@ def test_plot_correlation_upper_hclust(iris):
     assert isinstance(ax, Axes)
     # strict upper triangle of 4x4 = 6 cells annotated
     assert len(ax.texts) == 6
-    matplotlib.pyplot.close()
+    matplotlib.pyplot.close("all")
 
 
 def test_plot_correlation_needs_two_numeric():
@@ -84,7 +84,7 @@ def test_plot_parallel(iris):
     ax = dal.plot_parallel(iris, columns=[0, 1, 2, 3], group="Species")
     assert isinstance(ax, Axes)
     assert ax.get_legend() is not None
-    matplotlib.pyplot.close()
+    matplotlib.pyplot.close("all")
 
 
 def test_plot_pixel(iris):
@@ -92,7 +92,7 @@ def test_plot_pixel(iris):
     assert isinstance(ax, Axes)
     assert ax.images
     assert [t.get_text() for t in ax.get_yticklabels()][:1] == ["sepal_length"]
-    matplotlib.pyplot.close()
+    matplotlib.pyplot.close("all")
 
 
 def test_plot_dendrogram():
@@ -104,4 +104,4 @@ def test_plot_dendrogram():
     assert isinstance(ax, Axes)
     # scipy draws the dendrogram as LineCollections
     assert len(ax.collections) > 0 or len(ax.lines) > 0
-    matplotlib.pyplot.close()
+    matplotlib.pyplot.close("all")

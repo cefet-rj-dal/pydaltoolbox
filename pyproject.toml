@@ -39,7 +39,6 @@ xgboost = ["xgboost>=1.7"]
 viz = ["matplotlib>=3.6"]
 dev = ["pytest>=7", "ruff>=0.1", "build", "twine"]
 docs = ["jupytext>=1.16", "nbconvert>=7", "nbclient>=0.9", "ipykernel>=6"]
-test = ["pytest>=7", "ruff>=0.1", "build", "twine", "mlxtend>=0.21"]
 
 [project.urls]
 Homepage = "https://github.com/cefet-rj-dal/pydaltoolbox"
