@@ -8,6 +8,8 @@ from pydaltoolbox import (
     ClusterDbscan,
     ClusterGmm,
     ClusterHclust,
+    ClusterHdbscan,
+    ClusterOptics,
     ClusterPam,
     datasets,
 )
@@ -149,3 +151,25 @@ def test_cmeans_rejects_new_data():
     model = ClusterCmeans(centers=3, seed=42).fit(x)
     with pytest.raises(ValueError):
         model.cluster(x.head(10))
+
+
+def test_hdbscan_fit_cluster_and_noise_metric():
+    x, species = _iris()
+    model = ClusterHdbscan(min_pts=5).fit(x)
+    labels = model.cluster(x)
+    assert len(labels) == len(x)
+    assert len(set(labels) - {-1}) >= 2  # recovers setosa vs rest on iris
+    metrics = model.evaluate(labels, species)["metrics"]
+    assert "noise_points" in set(metrics["metric"])
+    assert "adjusted_rand_index" in set(metrics["metric"])
+
+
+def test_optics_fit_cluster_and_noise_metric():
+    x, species = _iris()
+    model = ClusterOptics(min_pts=5, xi=0.05).fit(x)
+    labels = model.cluster(x)
+    assert len(labels) == len(x)
+    metrics = model.evaluate(labels, species)["metrics"]
+    assert "noise_points" in set(metrics["metric"])
+    assert "adjusted_rand_index" in set(metrics["metric"])
+

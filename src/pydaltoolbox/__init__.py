@@ -39,7 +39,9 @@ from .clustering import (
     Clusterer,
     ClusterGmm,
     ClusterHclust,
+    ClusterHdbscan,
     ClusterKmeans,
+    ClusterOptics,
     ClusterPam,
 )
 from .pattern import (
@@ -91,6 +93,7 @@ from .transform import (
     FitCurvatureMax,
     FitCurvatureMin,
     HierarchyCut,
+    ImputationIndicator,
     ImputationPredictive,
     ImputationSimple,
     ImputationTree,
@@ -108,7 +111,7 @@ from .transform import (
 )
 from .tune import ClaTune, CluTune, DalTune, RegTune
 
-__version__ = "1.4.747"
+__version__ = "1.5.757"
 
 # Visualization helpers live in the optional ``[viz]`` extra (matplotlib). They
 # are resolved lazily (PEP 562) so importing pydaltoolbox never requires
@@ -178,7 +181,9 @@ __all__ = [
     "ClusterDbscan",
     "ClusterGmm",
     "ClusterHclust",
+    "ClusterHdbscan",
     "ClusterKmeans",
+    "ClusterOptics",
     "ClusterPam",
     "Clusterer",
     "ConfidenceThreshold",
@@ -198,6 +203,7 @@ __all__ = [
     "FitCurvatureMax",
     "FitCurvatureMin",
     "HierarchyCut",
+    "ImputationIndicator",
     "ImputationPredictive",
     "ImputationSimple",
     "ImputationTree",

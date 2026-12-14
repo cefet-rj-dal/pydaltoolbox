@@ -1,6 +1,6 @@
 """Transformation family (preprocessing)."""
 from .balance import BalOversampling, BalSubsampling, SampleBalance
-from .clean import ImputationSimple, NaRemoval
+from .clean import ImputationIndicator, ImputationSimple, NaRemoval
 from .curvature import FitCurvatureMax, FitCurvatureMin
 from .encode import CategMapping
 from .feature import Aggregation, FeatureGeneration, HierarchyCut
@@ -40,6 +40,7 @@ __all__ = [
     "FitCurvatureMax",
     "FitCurvatureMin",
     "HierarchyCut",
+    "ImputationIndicator",
     "ImputationPredictive",
     "ImputationSimple",
     "ImputationTree",

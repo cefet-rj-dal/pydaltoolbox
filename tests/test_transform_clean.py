@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 
 from pydaltoolbox import (
+    ImputationIndicator,
     ImputationSimple,
     NaRemoval,
     OutliersBoxplot,
@@ -64,3 +65,35 @@ def test_outliers_fit_is_chainable():
     iris = datasets.iris()
     model = OutliersBoxplot()
     assert model.fit(iris) is model
+
+
+def test_imputation_indicator_missing_only_and_no_leakage():
+    train = _iris_with_na()
+    test = datasets.iris().copy()
+    test.loc[[0], "sepal_width"] = np.nan  # unseen missing column at test time
+    test.loc[[2], "sepal_length"] = np.nan
+
+    ind = ImputationIndicator(features="missing-only").fit(train)
+    assert ind.tracked_cols == ["sepal_length"]
+
+    out_train = ind.transform(train)
+    assert "sepal_length_na" in out_train.columns
+    assert "sepal_width_na" not in out_train.columns
+    assert out_train["sepal_length_na"].sum() == 3
+    assert out_train.loc[1, "sepal_length_na"] == 1
+    assert out_train.loc[0, "sepal_length_na"] == 0
+
+    out_test = ind.transform(test)
+    assert "sepal_length_na" in out_test.columns
+    assert "sepal_width_na" not in out_test.columns
+    assert out_test.loc[2, "sepal_length_na"] == 1
+
+
+def test_imputation_indicator_all_features_and_custom_suffix():
+    iris = _iris_with_na()
+    ind = ImputationIndicator(features="all", cols=["sepal_length", "sepal_width"], suffix="_miss").fit(iris)
+    out = ind.transform(iris)
+    assert "sepal_length_miss" in out.columns
+    assert "sepal_width_miss" in out.columns
+    assert out["sepal_width_miss"].sum() == 0
+

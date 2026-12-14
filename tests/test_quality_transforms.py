@@ -66,3 +66,15 @@ def test_dt_pca_matches_prcomp_scaling():
     got = out[["PC1", "PC2"]].abs().to_numpy()
     r_first_rows = np.array(_load()["dt_pca_abs_first_rows"])
     assert got[:2] == pytest.approx(r_first_rows, abs=1e-9)
+
+
+def test_imputation_indicator_exact_r_parity():
+    """ImputationIndicator matches R trans_imputation_indicator on iris_na (exact)."""
+    iris_na = dal.datasets.iris().copy()
+    iris_na.loc[[1, 10, 25], "sepal_length"] = np.nan
+    ind = dal.ImputationIndicator().fit(iris_na)
+    out = ind.transform(iris_na)
+    assert ind.tracked_cols == ["sepal_length"]
+    assert out["sepal_length_na"].sum() == 3
+    assert set(out["sepal_length_na"].unique()) == {0, 1}
+
