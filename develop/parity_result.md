@@ -28,12 +28,12 @@ Legend: `✅` ported · `➡️` moved to sibling DAL package · `🎓` moved to
 | Sampling | `data_sample`, `sample_random/stratified/simple/groups`, `train_test`, `k_fold`, `train_test_from_folds` | `DataSample`, `SampleRandom/Stratified/Simple/Groups`, `.train_test()`, `.k_fold()`, `train_test_from_folds` | ✅ |
 | Classification | `classification`, `cla_dtree/rpart/knn/nb/majority/rf/bagging/boosting/svm/mlp/glm/multinom/glmnet/xgboost`, `cla_tune` | `Classification`/`SklearnClassification`, `ClaDtree/Rpart/Knn/Nb/Majority/Rf/Bagging/Boosting/Svm/Mlp/Glm/Multinom/Glmnet/Xgboost`, `ClaTune` | ✅ |
 | Regression | `regression`, `reg_lm/dtree/knn/rf/svm/mlp`, `reg_tune` | `Regression`/`SklearnRegression`, `RegLm/Dtree/Knn/Rf/Svm/Mlp`, `RegTune` | ✅ |
-| Clustering | `clusterer`, `cluster_kmeans/dbscan/gmm/hclust/pam/cmeans`, `clu_tune`, `cluutils` | `Clusterer`, `ClusterKmeans/Dbscan/Gmm/Hclust/Pam/Cmeans`, `CluTune`, `clustering.metrics` | ✅ |
+| Clustering | `clusterer`, `cluster_kmeans/dbscan/hdbscan/optics/gmm/hclust/pam/cmeans`, `clu_tune`, `cluutils` | `Clusterer`, `ClusterKmeans/Dbscan/Hdbscan/Optics/Gmm/Hclust/Pam/Cmeans`, `CluTune`, `clustering.metrics` | ✅ |
 
 ### Transformations, Pattern Mining, Autoencoders, Graphics
 | Family | R | Python | Status |
 |---|---|---|---|
-| Transformations | `minmax`, `zscore`, `na_removal`, `imputation_simple/predictive/tree`, `outliers_boxplot/gaussian`, `categ_mapping`, `dt_pca`, `feature_selection_corr/fss/info_gain/lasso/relief/stepwise`, `feature_generation`, `aggregation`, `hierarchy_cut`, `fit_curvature_max/min`, `smoothing*`, `sample_balance`, `bal_oversampling/subsampling` | `MinMax`, `ZScore`, `NaRemoval`, `ImputationSimple/Predictive/Tree`, `OutliersBoxplot/Gaussian`, `CategMapping`, `DtPca`, `FeatureSelectionCorr/Fss/InfoGain/Lasso/Relief/Stepwise`, `FeatureGeneration`, `Aggregation`, `HierarchyCut`, `FitCurvatureMax/Min`, `Smoothing*`, `SampleBalance`, `BalOversampling/Subsampling` | ✅ |
+| Transformations | `minmax`, `zscore`, `na_removal`, `imputation_simple/predictive/tree/indicator`, `outliers_boxplot/gaussian`, `categ_mapping`, `dt_pca`, `feature_selection_corr/fss/info_gain/lasso/relief/stepwise`, `feature_generation`, `aggregation`, `hierarchy_cut`, `fit_curvature_max/min`, `smoothing*`, `sample_balance`, `bal_oversampling/subsampling` | `MinMax`, `ZScore`, `NaRemoval`, `ImputationSimple/Predictive/Tree/Indicator`, `OutliersBoxplot/Gaussian`, `CategMapping`, `DtPca`, `FeatureSelectionCorr/Fss/InfoGain/Lasso/Relief/Stepwise`, `FeatureGeneration`, `Aggregation`, `HierarchyCut`, `FitCurvatureMax/Min`, `Smoothing*`, `SampleBalance`, `BalOversampling/Subsampling` | ✅ |
 | Pattern mining | `pattern_miner`, `patutils`, `pat_apriori`, `pat_prefix_span`, `pat_dara`, `pat_rules_tidy`, `pat_rule_filter_*`, `pat_support/confidence_threshold` | `PatternMiner`, `PatUtils`, `PatApriori`, `PatPrefixSpan`, `dara`/`dara_score`, `pat_rules_tidy`, `RuleFilter*`, `SupportThreshold`/`ConfidenceThreshold` | ✅ |
 | Autoencoders (base) | `autoenc_base_e`, `autoenc_base_ed` | `AutoencBaseE`, `AutoencBaseEd` | ✅ |
 | Graphics (`[viz]`) | `grf_hist/density/density_class/boxplot/boxplot_class/bar/groupedbar/stackedbar/lollipop/pieplot/radar/scatter/points/correlation/parallel/pixel/dendrogram` | `plot_hist/density/density_class/boxplot/boxplot_class/bar/groupedbar/stackedbar/lollipop/pieplot/radar/scatter/points/correlation/parallel/pixel/dendrogram` | ✅ |
@@ -61,7 +61,7 @@ Six families; **seven fixes** — six genuine defects (`RegDtree` overfit, `cla_
 k-means `nstart`, DBSCAN `eps` off-by-one, Reinsch `df=2` curvature detector, PCA `ddof=1`
 scaling) plus one convention alignment (`categ_mapping` one-hot). **Three fixes landed on the R
 reference side** (`cla_glm`, k-means `nstart`, one-hot). Direct JSON generators (`featsel.R`,
-`patterns_apriori.R`, `transforms.R`) emit `*_ref.json` via `jsonlite::write_json`; `19/19`
+`patterns_apriori.R`, `transforms.R`) emit `*_ref.json` via `jsonlite::write_json`; `21/21`
 parity guards pass.
 
 ---
@@ -79,7 +79,30 @@ parity guards pass.
 
 ---
 
-## 4. Verification Log — 2026-12-07 (Full 3-Layer Run)
+## 4. Verification Log
+
+### 2026-12-16 (Full 3-Layer Run — `pydaltoolbox` `1.5.757`)
+
+- **Layer 1 (Design/API):** `123/123` exports in `daltoolbox/NAMESPACE` mapped to `pydaltoolbox`
+  (`114` unique symbols in `__all__`, 0 missing attributes; includes `ClusterHdbscan`,
+  `ClusterOptics`, and `ImputationIndicator`; 20 non-identical names are S3 generics → methods,
+  `cluutils`, and pattern filter/threshold/DARA names). Zero ownership boundary violations
+  (no TS plots or Deep ++ in `pydaltoolbox`; no `inst/python` or `source_python` in R).
+- **Layer 2 (Behavioral):** `transforms.py` + `transforms.R` + `transforms_compare.py` → **8/8**
+  transforms exact (`max_abs_diff ≤ 5.77e-15`, `nonnumeric_match=True`); `featsel.R`,
+  `patterns_apriori.R`, and `transforms.R` regenerated `*_ref.json` with **0 diff**;
+  `pytest tests/test_quality_*.py` → **21/21 passed**; full `pytest` → **238/238 passed**.
+- **Layer 3 (Documentation, Credit & Examples):** `0` forbidden phrases and `0` `CEFET/RJ` in
+  Python `src/` and R `R/`; `100/100` `Mirrors *.R` docstring pointers valid; `0/88` public
+  classes missing `Porting:` or non-exempt `References:`; `80/80` exported R algorithm files
+  carry `@references` (`pat_threshold.R` is an exempt utility); `107 = 107` notebooks executed
+  end-to-end via `python notebooks/conversor.py` (`0` failed notebooks, `0` `.docx`, `0`
+  tracebacks, `0` broken local links after removing 3 stale TS links in
+  `notebooks/graphics/distribution/README.md`); `0` hardcoded versions in Python/R READMEs with all
+  dynamic badges and `[project.urls]` verified; `ruff check src tests` clean (fixed unused `ref`
+  unpack in `tests/test_quality_clustering.py`).
+
+### 2026-12-07 (Full 3-Layer Run)
 
 - **Layer 1 (Design/API):** `120/120` exports in `daltoolbox/NAMESPACE` mapped to `pydaltoolbox`
   (`111` unique symbols in `__all__`, 0 missing attributes; 24 non-identical names are S3 generics

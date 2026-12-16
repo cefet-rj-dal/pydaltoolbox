@@ -53,14 +53,14 @@ itemsets
 
 
 
-        support               itemsets
-    0  0.833333                 (milk)
-    1  0.833333                (bread)
-    2  0.666667               (butter)
-    3  0.666667          (milk, bread)
-    4  0.666667         (milk, butter)
-    5  0.500000        (butter, bread)
-    6  0.500000  (milk, butter, bread)
+        support                          itemsets
+    0  0.833333                 frozenset({milk})
+    1  0.833333                frozenset({bread})
+    2  0.666667               frozenset({butter})
+    3  0.666667          frozenset({milk, bread})
+    4  0.666667         frozenset({milk, butter})
+    5  0.500000        frozenset({bread, butter})
+    6  0.500000  frozenset({milk, butter, bread})
 
 
 
@@ -77,19 +77,19 @@ rules[["antecedents", "consequents", "support", "confidence", "lift"]]
 
 
 
-            antecedents      consequents   support  confidence   lift
-    0            (milk)          (bread)  0.666667        0.80  0.960
-    1           (bread)           (milk)  0.666667        0.80  0.960
-    2            (milk)         (butter)  0.666667        0.80  1.200
-    3          (butter)           (milk)  0.666667        1.00  1.200
-    4          (butter)          (bread)  0.500000        0.75  0.900
-    5           (bread)         (butter)  0.500000        0.60  0.900
-    6    (milk, butter)          (bread)  0.500000        0.75  0.900
-    7     (milk, bread)         (butter)  0.500000        0.75  1.125
-    8   (butter, bread)           (milk)  0.500000        1.00  1.200
-    9            (milk)  (butter, bread)  0.500000        0.60  1.200
-    10         (butter)    (milk, bread)  0.500000        0.75  1.125
-    11          (bread)   (milk, butter)  0.500000        0.60  0.900
+                       antecedents                 consequents   support  confidence   lift
+    0            frozenset({milk})          frozenset({bread})  0.666667        0.80  0.960
+    1           frozenset({bread})           frozenset({milk})  0.666667        0.80  0.960
+    2            frozenset({milk})         frozenset({butter})  0.666667        0.80  1.200
+    3          frozenset({butter})           frozenset({milk})  0.666667        1.00  1.200
+    4           frozenset({bread})         frozenset({butter})  0.500000        0.60  0.900
+    5          frozenset({butter})          frozenset({bread})  0.500000        0.75  0.900
+    6    frozenset({milk, butter})          frozenset({bread})  0.500000        0.75  0.900
+    7     frozenset({milk, bread})         frozenset({butter})  0.500000        0.75  1.125
+    8   frozenset({bread, butter})           frozenset({milk})  0.500000        1.00  1.200
+    9            frozenset({milk})  frozenset({bread, butter})  0.500000        0.60  1.200
+    10         frozenset({butter})    frozenset({milk, bread})  0.500000        0.75  1.125
+    11          frozenset({bread})   frozenset({milk, butter})  0.500000        0.60  0.900
 
 
 

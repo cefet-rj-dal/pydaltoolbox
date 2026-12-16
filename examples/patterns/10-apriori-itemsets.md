@@ -60,14 +60,14 @@ itemsets
 
 
 
-        support               itemsets
-    0  0.833333                 (milk)
-    1  0.833333                (bread)
-    2  0.666667               (butter)
-    3  0.666667          (bread, milk)
-    4  0.666667         (milk, butter)
-    5  0.500000        (bread, butter)
-    6  0.500000  (bread, milk, butter)
+        support                          itemsets
+    0  0.833333                 frozenset({milk})
+    1  0.833333                frozenset({bread})
+    2  0.666667               frozenset({butter})
+    3  0.666667          frozenset({milk, bread})
+    4  0.666667         frozenset({butter, milk})
+    5  0.500000        frozenset({butter, bread})
+    6  0.500000  frozenset({butter, milk, bread})
 
 
 

@@ -86,8 +86,8 @@ rules[["antecedents", "consequents", "support", "confidence", "lift", "dara_scor
 
 
 
-      antecedents    consequents   support  confidence      lift  dara_score
-    0  (region=C)  (outcome=pos)  0.166667         1.0  1.714286         1.0
+                 antecedents               consequents   support  confidence      lift  dara_score
+    0  frozenset({region=C})  frozenset({outcome=pos})  0.166667         1.0  1.714286         1.0
 
 
 
@@ -131,8 +131,8 @@ miner.discover(transactions)[["antecedents", "consequents", "support", "confiden
 
 
 
-        antecedents    consequents   support  confidence      lift      kulc        ir
-    0    (region=C)  (outcome=pos)  0.166667    1.000000  1.714286  0.642857  0.714286
-    1  (season=wet)  (outcome=pos)  0.333333    0.666667  1.142857  0.619048  0.111111
+                   antecedents               consequents   support  confidence      lift      kulc        ir
+    0    frozenset({region=C})  frozenset({outcome=pos})  0.166667    1.000000  1.714286  0.642857  0.714286
+    1  frozenset({season=wet})  frozenset({outcome=pos})  0.333333    0.666667  1.142857  0.619048  0.111111
 
 

@@ -78,7 +78,7 @@ def test_fit_curvature_max_matches_stiff_spline_knee():
 
 def test_hdbscan_and_optics_match_r_dbscan_1_3():
     """HDBSCAN and OPTICS (Xi) match R dbscan >= 1.3.0 on iris (ARI = 1.0)."""
-    x, ref = _iris_xy()
+    x, _ = _iris_xy()
     hdb = dal.ClusterHdbscan(min_pts=5).fit(x)
     clu_hdb = hdb.cluster(x)
     assert int((clu_hdb == -1).sum()) == 0

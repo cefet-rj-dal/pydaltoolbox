@@ -98,7 +98,7 @@ model.evaluate(train["Species"], train_pred)["metrics"]
 
 
        accuracy  TP  TN  FP  FN  precision  recall  sensitivity  specificity   f1
-    0  0.983333  39  81   0   0        1.0     1.0          1.0          1.0  1.0
+    0  0.991667  39  81   0   0        1.0     1.0          1.0          1.0  1.0
 
 
 
