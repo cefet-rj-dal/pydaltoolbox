@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+import sklearn
 from sklearn.linear_model import LogisticRegression
 
 from .base import SklearnClassification
@@ -121,10 +122,13 @@ class ClaGlmnet(SklearnClassification):
         self.random_state = random_state
 
     def _make_model(self) -> LogisticRegression:
-        return LogisticRegression(
-            penalty="elasticnet",
-            solver="saga",
-            l1_ratio=self.alpha,
-            max_iter=self.maxit,
-            random_state=self.random_state,
-        )
+        kwargs: dict = {
+            "solver": "saga",
+            "l1_ratio": self.alpha,
+            "max_iter": self.maxit,
+            "random_state": self.random_state,
+        }
+        sk_ver = tuple(int(part) for part in sklearn.__version__.split(".")[:2])
+        if sk_ver < (1, 8):
+            kwargs["penalty"] = "elasticnet"
+        return LogisticRegression(**kwargs)
